@@ -55,6 +55,15 @@ gapi -X PUT $BASE/v3/access/users/<user_id> -H "Content-Type: application/json" 
 gapi -X POST $BASE/v3/access/groups -H "Content-Type: application/json" -d '{"name":"students"}'
 # Add students to the group (run per student; the UI group page also works)
 gapi -X PUT $BASE/v3/access/groups/<group_id>/members/<user_id>
+# ⚠ Also add each student to the built-in Users group (baseline layer, required):
+#    a student who is only in "students" has pool-layer rights only — templates/
+#    computes/images all 403 and the node palette stays empty, so the Web UI is
+#    nearly unusable. This is exactly the enterprise pain PR3133's "baseline role
+#    inheritance" solves (LDAP equivalent: {"tenant": ["set-test", "Users"]} — the
+#    second element). Local-group equivalent: two groups = students (tenant) +
+#    Users (baseline). Pool isolation is unaffected by Users (its /projects ACE is
+#    propagate=false, it does not leak into individual projects).
+gapi -X PUT $BASE/v3/access/groups/<Users-group-id>/members/<user_id>
 ```
 
 ### Prep 3 — Group-level pool ACE (students → pool-alpha, User role)
@@ -65,6 +74,12 @@ gapi -X POST $BASE/v3/access/acl -H "Content-Type: application/json" \
   -d '{"ace_type":"group","path":"/pools/<pool-alpha-id>","group_id":"<students-group-id>","role_id":"0e98f735-d383-4d02-809a-c9700e8182db","propagate":true,"allowed":true}'
 # expect 201; UI path: check it on the Access Management page
 ```
+
+> **About the path (this ACE has exactly one path)**: `/pools/<pool-alpha-id>`, where `<pool-alpha-id>` is the `resource_pool_id` returned by Prep 1 when pool-alpha was created. One pool-path ACE does three jobs, verified by three later tests:
+> ① Pool visibility → **Test 8** (this ACE is the only reason pool-alpha appears in student-01's pool list)
+> ② Create-project-in-pool right → **Test 10** (the check is `Project.Allocate` on this path)
+> ③ Auto-visibility of pool projects → **Test 11** (propagation, no per-project ACE)
+> **No** `/projects` or `/templates` ACE is needed for students — one pool path covers everything. That is exactly what the pool model replaces (the old "one ACE per path per project" grind).
 
 ### Prep 4 — Enable LDAP (with the 1-to-many mapping)
 
@@ -117,6 +132,7 @@ gapi -X PUT $BASE/v3/settings -H "Content-Type: application/json" -d '{"LDAP":{
 - Result: ☑ Pass (2026-12-02: `201`, project `07d07977`, no link in alpha or beta)
 
 **Test 4 — Three duplicate modes**
+> Where the project comes from: `man-pool-a` is the project **created in Test 2** (with a pool). `man-nopool` from Test 3 is the no-pool control group. You can rename the projects freely — in tests 4/5 just use your real project names.
 - Steps (duplicate man-pool-a three times):
 ```bash
 gapi -X POST $BASE/v3/projects/<id>/duplicate -d '{"name":"man-dup-inherit"}' -H "Content-Type: application/json"          # default
@@ -151,14 +167,17 @@ python3 -c "import sqlite3;con=sqlite3.connect('file:/opt/gns3/server/gns3_contr
 **Test 8 — Group member sees only pools with an ACE**
 - Steps: log in as student-01 (`Pr3133!t3st`), get a token, call `/v3/pools`
 - Expected: only `pool-alpha` (group ACE works)
+- Basis: the only reason student-01 sees pool-alpha is the Prep 3 ACE with path exactly `/pools/<pool-alpha-id>`. If you see an empty list here, check that path first (wrong UUID / wrong pool are the usual causes)
 - Result: ☑ Pass (2026-12-02: `['pool-alpha']`)
 
 **Test 9 — User with no ACE: 200 + [] (core fix of this PR)**
 - Steps: remove student-02 from the students group (UI group page, or `DELETE /v3/access/groups/<gid>/members/<uid>`); student-02 logs in and calls `/v3/pools`
 - Expected: **HTTP 200 + empty array `[]`** (before the fix this was 403, and the Web UI project dialog broke); add student-02 back after the check
+- Observation (2026-12-03): a zero-privilege user (no groups, removed from students) gets `403` on the background call `GET /v3/distributions` (it needs `Project.Audit`). This is **expected RBAC behavior**: PR3133 only special-cased `/v3/pools`; distributions keeps the standard check. In a normal deployment standard users sit in the Users group (which has the `/distributions` baseline ACE), so they never see it. In the UI it shows as a red toast / console error and does not break the dialog. "Skip this background query for users without the privilege" would be a separate web-ui improvement (same family as the #1957 pool-lookup toast suppression)
 - Result: ☑ Pass (2026-12-02: after removal `HTTP 200` + `[]`; student-02 added back, member list re-checked, both students present)
 
 **Test 10 — The privilege check point for pool projects**
+> UI boundary: the dialog pool dropdown **only lists pools the user can see** (student-01 sees only pool-alpha) — an invisible pool has no entry point, and "not seeing it" is the UI face of the isolation. So the **negative half (create in pool-beta → 403, direct read → 403) is API-only**; the positive half (create in pool-alpha) works in both UI and API.
 - Steps: student-01 creates a project in pool-alpha (has group ACE) and in pool-beta (no ACE); also direct read `GET /v3/pools/<pool-beta-id>`
 - Expected: alpha `201`; beta `403`; direct read of beta `403` (the check is Project.Allocate on `/pools/{id}`)
 - Result: ☑ Pass (2026-12-02: alpha create `201`, beta create `403`, direct read `403`)
@@ -171,7 +190,7 @@ python3 -c "import sqlite3;con=sqlite3.connect('file:/opt/gns3/server/gns3_contr
 **Test 12 — Pool ACE A/B (remove → watch → restore)**
 - Steps: delete the students→pool-alpha group ACE; student-01 calls `/v3/pools`, opens own project, creates a project in pool-alpha; then recreate the ACE
 - Expected: after removal pool list is `[]`, own project still opens (200), create in pool is `403`; after restore everything is back
-- Result: ☑ Pass (2026-12-02: after removal pool list=`[]`, own project opens `200`, create in pool `403`; after restore pool list=`['pool-alpha']`, all back)
+- Result: ☑ Pass (2026-12-02: after removal pool list=`[]`, own project opens `200`, create in pool `403`; after restore pool list=`['pool-alpha']`, all back. **2026-12-03 manual UI run, same conclusions**: after removal student-01 lost pool-alpha, all pool projects disappeared, and the whole pool field was not rendered in the new-project dialog (`@if` conditional); **the project student-01 created himself stayed visible and openable** = owner ACE and group ACE are orthogonal; after recreating the ACE everything came back)
 
 **Test 13 — Web UI: normal-user dialog and tabs**
 - Steps: browser at `http://192.168.101.41/` (fresh build with #1957): log in as admin/admin first, then student-01 / `Pr3133!t3st`
@@ -200,27 +219,28 @@ python3 -c "import sqlite3;con=sqlite3.connect('file:/opt/gns3/server/gns3_contr
 **Test 17 — A directory user lands in two groups (1-to-many in action)**
 - Steps: restore the array-form config (same as Prep 4); dave (`gns3test`) logs in; admin checks the member lists of both groups `GET /v3/access/groups/<gid>/members` (this is the authoritative member query; **the user record JSON has no group field**)
 - Expected: dave login 200; **both the Testers and the Users member lists contain dave** (one directory group → two GNS3 groups)
-- Result: ☑ Pass (2026-12-02: dave login `200`; dave is in the Testers member list and in the Users member list — 1-to-many works. Note: the Users list also has leftover members from older config eras (students 01~09/svc-gns3/frank/alice/temp-ghost); these are old, not from this run)
+- Result: ☑ Pass (2026-12-02: dave login `200`, dave confirmed in both Testers and Users member lists — 1-to-many works. **2026-12-03 manual UI run, same conclusion**: dave logged in from the login page, admin confirmed on the Groups page that dave appears in both Testers and Users — the UI end-to-end experience of 1-to-many membership)
 
 **Test 18 — Baseline group inheritance works**
 - Steps: with dave's token: `GET /v3/templates`, `POST /v3/projects` (no pool); also open the Web UI as dave
 - Expected: template list 200 (about 15), project create 201 (Users baseline privileges work); the Web UI **templates management page stays hidden by design** (the preferences route guard needs `Template.Audit` plus one of `Template.Allocate/Modify`; the User role only has Audit; read-only users use the Add node palette on the canvas)
-- Result: ☑ Pass (2026-12-02: templates `200` (15), project `201`; the guard part is a settled design finding from the API stage; the visual page check is left to a human)
+- Result: ☑ Pass (2026-12-02: templates `200` (15), project `201`; **2026-12-03 manual UI run confirms**: dave cannot see the templates management page in the Web UI — the PrivilegeGuard dual condition (`Template.Audit` plus one of `Template.Allocate/Modify`) is verified by eye; the canvas Add node palette is unaffected)
 
 **Test 19 — Group-level ACE propagates to a pool (directory group → GNS3 group → pool)**
+> The ACE in full: **group=Testers, path=`/pools/<pool-team-id>`, role=User (built-in User role 0e98f735), propagate=true** — identical structure to Prep 3's students ACE, only the group differs. Environment note since 12-03: the old Testers root ACE (`path=/`) has been removed, so dave's pool view should show **only pool-team** — a cleaner isolation proof than the 12-02 first run (which had root-ACE noise).
 - Steps: create pool `pool-team`; add a group ACE for the GNS3 group Testers on it (same as Prep 3, group_id = Testers); dave calls `/v3/pools` and creates a project in pool-team
 - Expected: dave sees pool-team through "LDAP maps him into Testers → Testers group ACE" and can create a project, 201 — the full enterprise chain (directory group → group → pool → project)
-- Result: ☑ Pass, with one environment observation (2026-12-02: pool-team `201`, Testers ACE `201`, dave's pool view includes pool-team and project create `201` — the chain works. **Observation**: dave also saw pool-alpha/pool-beta. Cause: an old root ACE on the Testers group (`path=/`, Lab member role, propagate; Lab member includes Project.Allocate). This is a leftover from earlier test eras, not a PR defect — same finding as the API stage)
+- Result: ☑ Pass, with one environment observation (2026-12-02: pool-team `201`, Testers ACE `201`, dave's pool view includes pool-team and project create `201` — the chain works. **Observation**: dave also saw pool-alpha/pool-beta. Cause: an old root ACE on the Testers group (`path=/`, Lab member role, propagate; Lab member includes Project.Allocate). This is a leftover from earlier test eras, not a PR defect — same finding as the API stage. **2026-12-03 manual UI run, root ACE now removed**: dave's pool view = **only pool-team**; pool-alpha/pool-beta invisible; and dave **can create a project inside pool-team** — all four links of the chain verified (directory group → GNS3 group → pool → visible + creatable); yesterday's attribution is now closed: the noise source was exactly that root ACE, and with it gone the isolation is precise down to the group-ACE granularity)
 
 **Test 20 — Union of two directory groups; membership recompute on login**
 - Steps: carol (directory groups gns3-admins + gns3-testers) logs in; alice (only all-staff, no mapping) logs in; check member lists
 - Expected: carol lands in Testers+Users (admins is not mapped, so no Administrators); alice gets only Users (with `default_group` empty there is no fallback) — a login recomputes memberships by the current mapping
-- Result: ☑ Pass, with a behavior observation (2026-12-02: carol login `200`, groups=`['Users','Testers']` — correct union, no Administrators; alice login `200`, groups=`['Users']` — that membership is a leftover from the old config era (**users with no mapped directory group do not get their old groups stripped on login**); mapped users (carol/dave) recompute fully and correctly. Out of PR3133 scope, same observation as the API stage)
+- Result: ☑ Pass, with a behavior observation (2026-12-02: carol login `200`, groups=`['Users','Testers']` — correct union, no Administrators; alice login `200`, groups=`['Users']` — that membership is a leftover from the old config era (**users with no mapped directory group do not get their old groups stripped on login**); mapped users (carol/dave) recompute fully and correctly. Out of PR3133 scope, same observation as the API stage. **2026-12-03 manual UI run, same conclusion**: carol lands in Users+Testers (gns3-admins unmapped, correctly no Administrators); **bonus observation**: carol also sees the project dave created in pool-team during Test 19 — the group-ACE pool propagation applies to every group member (carol has zero per-project grants, purely via the Testers→pool-team ACE), cross-validating the Test 11 mechanism on a second member. **alice half (2026-12-03 UI run)**: alice lands in the Users group only, no others — with the current config `default_group='Users'` the default fallback applies cleanly (after the 12-03 cleanup + UI save, the default fell back from empty string to Users), no leftover ambiguity
 
 **Test 21 — Admin local login keeps working (fallback)**
 - Steps: admin/admin login while LDAP is enabled
 - Expected: 200 (`fallback_to_local=true`)
-- Result: ☑ Pass (2026-12-02: `200`)
+- Result: ☑ Pass (2026-12-02: `200`; throughout 2026-12-03 with LDAP enabled, admin login/API tokens were used continuously with no issues — the fallback held all day)
 
 ---
 
@@ -268,7 +288,7 @@ Final check: pools `[]`; no `/pools/*` ACE; groups only Administrators/Users/Tes
 | Prep 2 change student password | Management → **Users** → open student-01 → edit the password field → save | none |
 | Prep 2 create group + add members | Management → **Groups** → **Create new group** → in the group detail, pick users in the member picker (each shows a toast `user xxx was added`) | none |
 | Prep 3 group-level pool ACE | **Access Management** page → **Add ACE / Create new ACE** → principal type group, pick students, path `/pools/<pool-alpha-id>`, role User → save | copy the pool id from the Pools page detail URL |
-| Prep 4 enable LDAP | Management → **Directory (LDAP)** → fill server / bind DN / password / base DN / filters → **Group Mapping** area adds directory-group→GNS3-group pairs (the .41 build has #1957, so **1-to-many array values can be edited and saved**) → Save (toast `Directory settings saved successfully`; there is a connection diagnostic button) | the API PUT (§1 Prep 4) works the same |
+| Prep 4 enable LDAP | Management → **Directory (LDAP)** → fill server / bind DN / password / base DN / filters → **Group Mapping** area adds directory-group→GNS3-group rows → Save (toast `Directory settings saved successfully`; there is a connection diagnostic button) | ⚠ **for 1-to-many mapping changes, prefer the API** (§1 Prep 4 command): the Group Mapping save serialization is a `Record<string, string>` with same-key overwrite — two rows for one directory group may silently keep only the last one; after editing in the UI always verify the array shape via `GET /v3/settings`. Also: the UI coerces an empty `default_group` back to `Users` (`|| 'Users'`) — an empty default can only be set via API |
 | Test 1 duplicate name | Create a pool with the same name again on the Pools page | expect an already-exists toast |
 | Test 2 project into pool | Projects → Create new project → **pick pool-alpha in the dialog pool dropdown** (Default is preselected; you can also add it later via Management → Pools → pool detail → **Add project to resource pool**) | none |
 | Test 4 three duplicate modes | Projects page → **Duplicate** → dialog pool dropdown has three choices: **Source project pools (Default)** (inherit) / **Personal (No pool)** (=none, strip) / **pick pool-beta** | all three modes are testable in the UI (#1957 dialog); the API works too |
