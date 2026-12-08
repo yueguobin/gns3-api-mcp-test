@@ -4,6 +4,8 @@
 |---|---|---|---|
 | 12-08 glibc 轮 (run-103553/104113) | 67dde9ae5 + glibc busybox + init.sh su-fallback | AB 30/33（PGPP FIXED(C)；AAA FAIL-KNOWN(C)）；C 27 FIXED(E) + NFS/AAA/StoneWork 409；plain-restart 对 ev 节点 100% 毒且粘性 | out/run-20261208-103553、run-20261208-104113 |
 | 12-08 musl 轮 (run-110742/110921/111325) | 67dde9ae5 + **musl busybox v1.38.0 static-pie**（进程 11:04 重启） | **AB 31/33、C 29/33**；AAA 全翻面；Fatal glibc 0/0；D 属主原生；E 唯一残留=NFS | 见下 |
+| 12-08 b1b0 轮 (run-135334 + dcheck) | **b1b0bff4b** + init.sh 精简版 5480B（单路径 musl su，砍 SU_BIN 三级回退/CHOWN_BIN 偏好/farm 排除） | **AB 32/33、C 32/33、D 门全过，零 FAIL-NEW**；E 全修含 NFS；E2 修；唯一残留=perms 注释噪音（非致命） | out/run-20261208-135334、full-run-b1b0-135334.log、项目 matrix33-dcheck-b1b0=2a0ea8c9 |
+| 12-08 de1f 轮 (run-154829 + dcheck) | **de1fd335b** + init.sh 5528B（perms 循环加 `#` 注释跳过=上轮唯一残留的修法落地） | 32 模板口径（排 NFS+NOS×3）：**AB 29 PASS+2 FIXED+1 FAIL-KNOWN、C 29 FIXED(E)+AAA+StoneWork、D 门 200/200、零 FAIL-NEW**；dcheck 属主原生全对、Fatal 0/0/0、噪音 0/0/0 | out/run-20261208-154829、full-run-de1f-154829.log、项目 matrix33-dcheck-de1f=cb37e101 |
 
 ## musl 轮定案（12-08）
 
@@ -14,8 +16,26 @@
 - **缺陷 E 唯一残留 = NFS-ImageServer**：模板基线 ev = 宿主绝对路径 `/home/yueguobin/GNS3/images`（镜像目录空壳仅 .gns3_perms）；干净 stop → 关项目 → 开项目 → start 409 `helper … failed (exit 1): `（stderr 空串）；跨两轮构建 3/3 确定性复现；真 images 目录属主 1000:1000 未动。IOL（SKIP_INIT 不经 helper）带 ev plain-restart 200 = 免疫佐证。
 - **Phase D 门**：Alpine params plain-restart 409 = E2 未修（预期）；纯模板 200。
 
+## b1b0 轮定案（12-08 下午，build b1b0bff4b + init.sh 精简版）
+
+- **全绿轮**：AB 32/33（30 PASS + PGPP FIXED(C) + AAA FIXED(TPL)；StoneWork 维持 FAIL-KNOWN(TPL)）；C 32/33（31 FIXED(E) + AAA；StoneWork 同上）。**零 FAIL-NEW**——init.sh 砍掉 su 三级回退链/CHOWN_BIN 偏好/farm applet 排除、收敛为单路径 `exec /gns3/bin/busybox su` 后无回归。
+- **缺陷 E 全修**：上轮 3/3 确定性残留 NFS-ImageServer（宿主绝对路径 ev）本轮 C 相 FIXED(E)，且独立复验第 2 次关开环 stop→close→open→start 200 alive（nfsd-up）= **2/2 干净通过**。
+- **缺陷 E2 修**：Phase D 门 Alpine params plain-restart 200（上轮 409）+ webterm pure 200。
+- **缺陷 D 复确认**：perms 真路径零 /hostvol；属主镜像原生（freeradius 640:101:101、tacacs 644:0:0、network 1000:1000）；Fatal glibc 计数 0/0/0（PGPP/AAA/OpenLDAP）。
+- **唯一残留（非致命，转作者）**：init.sh perms 恢复循环仍不跳过 `#` 注释行——NFS 容器日志每次启动出现两条解析错误 `chmod: : No such file or directory` / `chown: unknown user/group  volume not provided by the image`（种子端对镜像不存在的卷写入注释行）。修复建议：读循环跳过 `#` 开头行。服务与真目录均无影响。
+- 留证项目 `matrix33-dcheck-b1b0 = 2a0ea8c9`：NFS-1（关开环复活证）+ AAA/PGPP/OpenLDAP 活体（Fatal=0、属主原生证据）。
+
+## de1f 轮定案（12-08 傍晚，build de1fd335b + init.sh 注释跳过版）
+
+- **口径变 32**：用户点名排除 NFS-ImageServer + 3 NOS（cEOS/XRd Control Plane/SRLinux 本在排除表），matrix.py `EXCLUDED` 已固化该口径；模板 ID 经重部署未变。
+- **被测变化**：init.sh 5480→5528B，perms 恢复循环加 `case "$PERMS" in "#"*) continue ;; esac`——正是 b1b0 轮唯一残留（注释噪音）的建议修法；其余与 b1b0 相同（单路径 musl su）。
+- **全绿复刻**：AB 29 PASS + PGPP FIXED(C) + AAA FIXED(TPL)；StoneWork 维持 FAIL-KNOWN(TPL)；C 29 FIXED(E) + AAA + StoneWork 同上；D 门 Alpine params 200 + webterm pure 200。**零 FAIL-NEW**。
+- **dcheck（项目 matrix33-dcheck-de1f = cb37e101，AAA/PGPP/OpenLDAP 三活体）**：Fatal glibc 0/0/0；INIT 日志 chmod/chown 噪音 0/0/0；属主镜像原生——radiusd.conf 640:101:101、tac_plus.conf 644:0:0、etc/network 755 1000:1000、slapd.d 与 openldap-data 700:911:911（宿主侧 ls 内层 Permission denied=未 chown 给 server 用户的旁证）；freeradius/slapd 进程活。
+- **注释噪音修复未在行为学上受证**：本口径内所有 .gns3_perms 均 0 注释行（噪音源在 NFS/IOL 类种子），且 NFS 被排除——修法已静态确认在部署件里（init.sh:48），行为验证需单独起 NFS 节点，待作者侧或用户点头。
+- **StoneWork 模板已删（12-08 晚，用户操作）**：docker 模板 36→35，harness roster 下轮自动变 31。定性留档：上游 registry（grossmj 2021-10 入库，Pantheon.tech 维护）× 上游镜像漂移——`/root/stonework-gns3-startup.sh` 引用是 2021 年写入，现镜像（2023-08 构建）已不带该脚本 → 127 必死；PANTHEONtech/StoneWork 仓库已归档（archived=true，末次 push 2026-07），用户决定弃用。历轮 FAIL-KNOWN(TPL) 记录保留为历史。
+
 ## 留证项目（GNS3 服务器上）
 
-- `matrix33-111325 = 226a97f6`：NFS-ImageServer（409 毒证，stopped/created）+ OpenLDAP + Cisco IOL-XE/L2 活体对照
-- `matrix33-110742 = ad2ff34d`：PGPP + AAA 活体（Fatal=0 证据）
-- 全量轮项目 matrix33-110921 = 400ca658 已自动清理
+- `matrix33-dcheck-de1f = cb37e101`：de1f 轮证据（三活体：属主原生 + Fatal=0 + 噪音=0），**现存**
+- `matrix33-dcheck-b1b0 = 2a0ea8c9`：b1b0 轮证据（NFS 关开环复活 + 三活体），项目现存；节点容器历经 15:30 前后重部署状态不确定
+- musl 轮留证（226a97f6 / ad2ff34d）与全量轮项目 400ca658：作者 12:26–12:41 重部署时统一清空；对应证据以 `out/` 产物与本文件为准

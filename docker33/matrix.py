@@ -29,7 +29,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 BASE = os.environ.get("GNS3_BASE", "http://127.0.0.1:3080/v3")
 TOKEN_FILE = "/tmp/gns3_smoke_token"
-EXCLUDED = {"SRLinux", "XRd Control Plane", "cEOS"}   # user roster exclusion
+EXCLUDED = {"SRLinux", "XRd Control Plane", "cEOS", "NFS-ImageServer"}   # user roster exclusion (NFS excluded per 12-08 retest request)
 WORKDIR = os.path.dirname(os.path.abspath(__file__))
 
 # ---------------------------------------------------------------- test payload
