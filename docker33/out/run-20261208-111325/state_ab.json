@@ -1,0 +1,109 @@
+{
+ "project_id": "226a97f6-d8cd-4963-b819-30b2252ddee8",
+ "results": [
+  {
+   "template": "Cisco IOL-L2",
+   "phase": "AB",
+   "node_id": "f04a141a-0651-4005-92d3-5b0b1bd9d509",
+   "node_name": "CiscoIOL-L2-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.CiscoIOL-L2-1.226a97f6-d8cd-4963-b819-30b2252ddee8",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "fail(MISSING\nsh: line 0: printenv: not found)",
+    "extra_hosts": "fail(MISSING\nsh: line 0: grep: not found)",
+    "extra_configs": "fail(MISSING)",
+    "extra_volumes": "ok(host-side)"
+   },
+   "service_probes": {},
+   "defect_D_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Cisco IOL-XE",
+   "phase": "AB",
+   "node_id": "62f46a7c-62cf-4fe3-a4b7-428aed4496c2",
+   "node_name": "CiscoIOL-XE-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.CiscoIOL-XE-1.226a97f6-d8cd-4963-b819-30b2252ddee8",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "fail(MISSING\nsh: line 0: printenv: not found)",
+    "extra_hosts": "fail(MISSING\nsh: line 0: grep: not found)",
+    "extra_configs": "fail(MISSING)",
+    "extra_volumes": "ok(host-side)"
+   },
+   "service_probes": {},
+   "defect_D_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "NFS-ImageServer",
+   "phase": "AB",
+   "node_id": "c9c079ed-fc0a-4566-85df-5a8d59bb2f5b",
+   "node_name": "NFS-ImageServer-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.NFS-ImageServer-1.226a97f6-d8cd-4963-b819-30b2252ddee8",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "defect_D_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "OpenLDAP",
+   "phase": "AB",
+   "node_id": "28ae0c05-5514-498e-8176-85eaa19db6f1",
+   "node_name": "OpenLDAP-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.OpenLDAP-1.226a97f6-d8cd-4963-b819-30b2252ddee8",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "verdict": "FAIL-NEW",
+   "probe_fail": "slapd process",
+   "probe_out": "",
+   "service_probes": {
+    "slapd process": "miss()"
+   },
+   "defect_D_hostvol": []
+  }
+ ]
+}

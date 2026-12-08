@@ -1,0 +1,173 @@
+{
+ "project_id": "742a2c88-2001-4295-b8da-5c1002a6823e",
+ "results": [
+  {
+   "template": "AAA",
+   "phase": "AB",
+   "node_id": "b8c75fc7-2bb6-4955-a0e7-e78be2bcdc09",
+   "node_name": "AAA-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.AAA-1.742a2c88-2001-4295-b8da-5c1002a6823e",
+   "alive": false,
+   "state": {
+    "status": "exited",
+    "exit": "0",
+    "running": false
+   },
+   "logs_tail": "chmod: : No such file or directory\n/bin/chown: invalid spec: ' volume not provided by the image:'\nFatal glibc error: dl-call-libc-early-init.c:37 (_dl_call_libc_early_init): assertion failed: sym != NULL\nAborted (core dumped)\nFatal glibc error: dl-call-libc-early-init.c:37 (_dl_call_libc_early_init): assertion failed: sym != NULL\nAborted (core dumped)",
+   "verdict": "FAIL-KNOWN(C)"
+  },
+  {
+   "template": "Cisco IOL-L2",
+   "phase": "AB",
+   "node_id": "757673ac-ed3a-4a68-9633-c7b1863e017d",
+   "node_name": "CiscoIOL-L2-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.CiscoIOL-L2-1.742a2c88-2001-4295-b8da-5c1002a6823e",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "fail(MISSING\nsh: printenv: not found)",
+    "extra_hosts": "fail(MISSING\nsh: grep: not found)",
+    "extra_configs": "fail(MISSING)",
+    "extra_volumes": "ok(host-side)"
+   },
+   "service_probes": {},
+   "defect_D_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Cisco IOL-XE",
+   "phase": "AB",
+   "node_id": "ab349860-84f6-47b9-a4a1-e3f7978c489d",
+   "node_name": "CiscoIOL-XE-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.CiscoIOL-XE-1.742a2c88-2001-4295-b8da-5c1002a6823e",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "fail(MISSING\nsh: printenv: not found)",
+    "extra_hosts": "fail(MISSING\nsh: grep: not found)",
+    "extra_configs": "fail(MISSING)",
+    "extra_volumes": "ok(host-side)"
+   },
+   "service_probes": {},
+   "defect_D_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "NFS-ImageServer",
+   "phase": "AB",
+   "node_id": "1a14e3a2-ebfc-4116-8576-097b8da05d2b",
+   "node_name": "NFS-ImageServer-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.NFS-ImageServer-1.742a2c88-2001-4295-b8da-5c1002a6823e",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "defect_D_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Network Automation",
+   "phase": "AB",
+   "node_id": "c1ebb586-8924-4d5b-b416-c33901d26e06",
+   "node_name": "NetworkAutomation-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.NetworkAutomation-1.742a2c88-2001-4295-b8da-5c1002a6823e",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "fail(MISSING)",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "py/nautobot": "ok"
+   },
+   "defect_D_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "OpenLDAP",
+   "phase": "AB",
+   "node_id": "18717201-1667-4d7e-bc71-2ca65a81454e",
+   "node_name": "OpenLDAP-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.OpenLDAP-1.742a2c88-2001-4295-b8da-5c1002a6823e",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "verdict": "FAIL-NEW",
+   "probe_fail": "slapd process",
+   "probe_out": "",
+   "service_probes": {
+    "slapd process": "miss()"
+   },
+   "defect_D_hostvol": []
+  },
+  {
+   "template": "StoneWork",
+   "phase": "AB",
+   "node_id": "33bce562-8d0b-41ce-8d71-4c30f6575107",
+   "node_name": "StoneWork-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_command": "template: /root/stonework-gns3-startup.sh",
+   "start_http": 200,
+   "container": "GNS3.StoneWork-1.742a2c88-2001-4295-b8da-5c1002a6823e",
+   "alive": false,
+   "state": {
+    "status": "exited",
+    "exit": "127",
+    "running": false
+   },
+   "logs_tail": "chmod: : No such file or directory\n/bin/chown: invalid spec: ' volume not provided by the image:'\n/gns3/run-cmd.sh: line 6: /root/stonework-gns3-startup.sh: No such file or directory",
+   "verdict": "FAIL-KNOWN(TPL)"
+  }
+ ]
+}

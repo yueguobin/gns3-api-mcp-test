@@ -1,0 +1,21 @@
+server: 3.1.0.dev8+67dde9ae5 (http 200)
+roster: 7 docker templates (excluded: ['SRLinux', 'XRd Control Plane', 'cEOS'])
+project matrix33-104113 = 742a2c88-2001-4295-b8da-5c1002a6823e
+[AB] Cisco IOL-XE                 PASS params=True checks={'env': 'fail(MISSING\nsh: printenv: not found)', 'extra_hosts': 'fail(MISSING\nsh: grep: not found)', 'extra_configs': 'fail(MISSING)', 'extra_volumes': 'ok(host-side)'} probes= 
+[AB] Cisco IOL-L2                 PASS params=True checks={'env': 'fail(MISSING\nsh: printenv: not found)', 'extra_hosts': 'fail(MISSING\nsh: grep: not found)', 'extra_configs': 'fail(MISSING)', 'extra_volumes': 'ok(host-side)'} probes= 
+[AB] NFS-ImageServer              PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[AB] AAA                          FAIL-KNOWN(C) params=True checks=None probes= 
+[AB] StoneWork                    FAIL-KNOWN(TPL) params=True checks=None probes= 
+[AB] OpenLDAP                     FAIL-NEW params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'slapd process': 'miss()'} 
+[AB] Network Automation           PASS params=True checks={'env': 'ok', 'extra_hosts': 'fail(MISSING)', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'py/nautobot': 'ok'} 
+[C] all stopped
+[C] project closed (status=closed)
+[C] project reopened (status=opened)
+[C ] AAA                          FAIL-KNOWN(E) alive=False {'message': '{"message":"Ownership helper for \'AAA-1\' failed (exit 1): ","code":"compute_conflict" 
+[C ] NFS-ImageServer              FAIL-KNOWN(E) alive=False {'message': '{"message":"Ownership helper for \'NFS-ImageServer-1\' failed (exit 1): ","code":"compu 
+[C ] Cisco IOL-XE                 FAIL-NEW(persist) alive=True  {'persist_marker': 'ok(host-side)', 'persist_config': 'fail(MISSING)', 'persist_env': 'fail(MISSING\nsh: printenv: not found)'}
+[C ] Cisco IOL-L2                 FAIL-NEW(persist) alive=True  {'persist_marker': 'ok(host-side)', 'persist_config': 'fail(MISSING)', 'persist_env': 'fail(MISSING\nsh: printenv: not found)'}
+[C ] StoneWork                    FAIL-KNOWN(E) alive=False {'message': '{"message":"Ownership helper for \'StoneWork-1\' failed (exit 1): ","code":"compute_con 
+[C ] Network Automation           FIXED(E) alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] OpenLDAP                     FIXED(E) alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+artifacts: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261208-104113

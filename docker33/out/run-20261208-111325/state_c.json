@@ -1,0 +1,75 @@
+{
+ "project_id": "226a97f6-d8cd-4963-b819-30b2252ddee8",
+ "results_c": [
+  {
+   "template": "Cisco IOL-L2",
+   "node_id": "f04a141a-0651-4005-92d3-5b0b1bd9d509",
+   "node_name": "CiscoIOL-L2-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.CiscoIOL-L2-1.226a97f6-d8cd-4963-b819-30b2252ddee8",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok(host-side)",
+    "persist_config": "fail(MISSING)",
+    "persist_env": "fail(MISSING\nsh: line 0: printenv: not found)"
+   },
+   "verdict": "FAIL-NEW(persist)"
+  },
+  {
+   "template": "Cisco IOL-XE",
+   "node_id": "62f46a7c-62cf-4fe3-a4b7-428aed4496c2",
+   "node_name": "CiscoIOL-XE-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.CiscoIOL-XE-1.226a97f6-d8cd-4963-b819-30b2252ddee8",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok(host-side)",
+    "persist_config": "fail(MISSING)",
+    "persist_env": "fail(MISSING\nsh: line 0: printenv: not found)"
+   },
+   "verdict": "FAIL-NEW(persist)"
+  },
+  {
+   "template": "NFS-ImageServer",
+   "node_id": "c9c079ed-fc0a-4566-85df-5a8d59bb2f5b",
+   "node_name": "NFS-ImageServer-1",
+   "phase": "C",
+   "start_http": 409,
+   "alive": false,
+   "start_error": "{'message': '{\"message\":\"Ownership helper for \\'NFS-ImageServer-1\\' failed (exit 1): \",\"code\":\"compute_conflict\"}'}",
+   "verdict": "FAIL-KNOWN(E)"
+  },
+  {
+   "template": "OpenLDAP",
+   "node_id": "28ae0c05-5514-498e-8176-85eaa19db6f1",
+   "node_name": "OpenLDAP-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.OpenLDAP-1.226a97f6-d8cd-4963-b819-30b2252ddee8",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "FIXED(E)"
+  }
+ ]
+}

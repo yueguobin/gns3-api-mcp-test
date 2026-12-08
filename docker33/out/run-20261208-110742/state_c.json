@@ -1,0 +1,45 @@
+{
+ "project_id": "ad2ff34d-04f6-4158-a34e-e073627db23f",
+ "results_c": [
+  {
+   "template": "AAA",
+   "node_id": "0323e224-d14f-4e42-bb91-b152786d799c",
+   "node_name": "AAA-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.AAA-1.ad2ff34d-04f6-4158-a34e-e073627db23f",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "FIXED(TPL)"
+  },
+  {
+   "template": "Python-Go-Perl-PHP",
+   "node_id": "911999fd-cd5c-4b32-bb70-4f71cc7d129a",
+   "node_name": "Python-Go-Perl-PHP-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.Python-Go-Perl-PHP-1.ad2ff34d-04f6-4158-a34e-e073627db23f",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "FIXED(E)"
+  }
+ ]
+}

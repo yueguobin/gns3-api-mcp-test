@@ -1,0 +1,13 @@
+server: 3.1.0.dev8+67dde9ae5 (http 200)
+roster: 2 docker templates (excluded: ['SRLinux', 'XRd Control Plane', 'cEOS'])
+project matrix33-110742 = ad2ff34d-04f6-4158-a34e-e073627db23f
+[AB] Python-Go-Perl-PHP           FIXED(C) params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'language runtimes': 'ok'} 
+[AB] AAA                          FIXED(TPL) params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'freeradius process': 'ok'} 
+[C] all stopped
+[C] project closed (status=closed)
+[C] project reopened (status=opened)
+[C ] Python-Go-Perl-PHP           FIXED(E) alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] AAA                          FIXED(TPL) alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[D ] AAA (params): plain-restart 409 -> FAIL-KNOWN(E2)
+[D ] Python-Go-Perl-PHP (pure): plain-restart 200 -> PASS
+artifacts: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261208-110742

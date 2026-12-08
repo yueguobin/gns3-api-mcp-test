@@ -1,0 +1,45 @@
+{
+ "project_id": "1fcddd4d-e58c-490c-a7b9-1f9959e33af5",
+ "results_c": [
+  {
+   "template": "Alpine Linux",
+   "node_id": "b54a8b95-2c30-4b90-ae4d-60b13b8cda25",
+   "node_name": "AlpineLinux-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.AlpineLinux-1.1fcddd4d-e58c-490c-a7b9-1f9959e33af5",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "FIXED(E)"
+  },
+  {
+   "template": "FRRDocker",
+   "node_id": "002fe291-958a-4d0c-aa1b-ba3ee3794c7c",
+   "node_name": "FRRDocker-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.FRRDocker-1.1fcddd4d-e58c-490c-a7b9-1f9959e33af5",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "FIXED(E)"
+  }
+ ]
+}

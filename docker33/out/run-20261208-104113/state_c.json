@@ -1,0 +1,115 @@
+{
+ "project_id": "742a2c88-2001-4295-b8da-5c1002a6823e",
+ "results_c": [
+  {
+   "template": "AAA",
+   "node_id": "b8c75fc7-2bb6-4955-a0e7-e78be2bcdc09",
+   "node_name": "AAA-1",
+   "phase": "C",
+   "start_http": 409,
+   "alive": false,
+   "start_error": "{'message': '{\"message\":\"Ownership helper for \\'AAA-1\\' failed (exit 1): \",\"code\":\"compute_conflict\"}'}",
+   "verdict": "FAIL-KNOWN(E)"
+  },
+  {
+   "template": "Cisco IOL-L2",
+   "node_id": "757673ac-ed3a-4a68-9633-c7b1863e017d",
+   "node_name": "CiscoIOL-L2-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.CiscoIOL-L2-1.742a2c88-2001-4295-b8da-5c1002a6823e",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok(host-side)",
+    "persist_config": "fail(MISSING)",
+    "persist_env": "fail(MISSING\nsh: printenv: not found)"
+   },
+   "verdict": "FAIL-NEW(persist)"
+  },
+  {
+   "template": "Cisco IOL-XE",
+   "node_id": "ab349860-84f6-47b9-a4a1-e3f7978c489d",
+   "node_name": "CiscoIOL-XE-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.CiscoIOL-XE-1.742a2c88-2001-4295-b8da-5c1002a6823e",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok(host-side)",
+    "persist_config": "fail(MISSING)",
+    "persist_env": "fail(MISSING\nsh: printenv: not found)"
+   },
+   "verdict": "FAIL-NEW(persist)"
+  },
+  {
+   "template": "NFS-ImageServer",
+   "node_id": "1a14e3a2-ebfc-4116-8576-097b8da05d2b",
+   "node_name": "NFS-ImageServer-1",
+   "phase": "C",
+   "start_http": 409,
+   "alive": false,
+   "start_error": "{'message': '{\"message\":\"Ownership helper for \\'NFS-ImageServer-1\\' failed (exit 1): \",\"code\":\"compute_conflict\"}'}",
+   "verdict": "FAIL-KNOWN(E)"
+  },
+  {
+   "template": "Network Automation",
+   "node_id": "c1ebb586-8924-4d5b-b416-c33901d26e06",
+   "node_name": "NetworkAutomation-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.NetworkAutomation-1.742a2c88-2001-4295-b8da-5c1002a6823e",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "FIXED(E)"
+  },
+  {
+   "template": "OpenLDAP",
+   "node_id": "18717201-1667-4d7e-bc71-2ca65a81454e",
+   "node_name": "OpenLDAP-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.OpenLDAP-1.742a2c88-2001-4295-b8da-5c1002a6823e",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "FIXED(E)"
+  },
+  {
+   "template": "StoneWork",
+   "node_id": "33bce562-8d0b-41ce-8d71-4c30f6575107",
+   "node_name": "StoneWork-1",
+   "phase": "C",
+   "start_http": 409,
+   "alive": false,
+   "start_error": "{'message': '{\"message\":\"Ownership helper for \\'StoneWork-1\\' failed (exit 1): \",\"code\":\"compute_conflict\"}'}",
+   "verdict": "FAIL-KNOWN(E)"
+  }
+ ]
+}
