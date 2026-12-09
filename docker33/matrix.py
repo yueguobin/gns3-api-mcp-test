@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""docker33_matrix — GNS3 docker-direct-binds 33-template regression harness.
+"""docker33_matrix — GNS3 docker-direct-binds template regression harness.
 
-One generic pipeline + per-template declarative probe registry + known-defect
-baseline. Every rerun classifies outcomes as:
-  PASS            generic pipeline + probes ok
-  FIXED(tag)      previously expected-fail (baseline) now passes  -> fix verification
-  FAIL-KNOWN(tag) fails with the baseline-defect signature      -> documented defect
-  FAIL-NEW        fails with no baseline match                  -> new regression
+One generic pipeline + per-template declarative probe registry. Verdicts are
+binary since 12-09 (user decision: the 12-08 defect C/D/E/E2/TPL cycle is fully
+fixed and verified; the FIXED/FAIL-KNOWN baseline-marking machinery is retired —
+history lives in ROUNDS.md):
+  PASS    generic pipeline + probes ok
+  FAIL    anything else (start/alive/service/persist/create), reason recorded
 
 Contract knowledge encoded (learned 12-07/12-08 rounds):
   - node PUT is whole-property replacement: template base values MUST be merged
@@ -17,7 +17,7 @@ Contract knowledge encoded (learned 12-07/12-08 rounds):
     read-only observability; node lifecycle goes through the GNS3 API only
 
 Usage:
-  python3 matrix.py                       # full A+B+C on all 33 templates
+  python3 matrix.py                       # full A+B+C on all templates
   python3 matrix.py --only "OpenLDAP,FRRDocker"
   python3 matrix.py --phase C --project <uuid> --state <state.json>
   python3 matrix.py --keep                # keep project+nodes after run
@@ -46,7 +46,6 @@ MARKER        = "persist33"
 # probes    : [{"desc","args","rx","hard"}] run via docker exec; hard=True
 #             failures mark the node FAILED, hard=False recorded as info
 # no_shell  : image has no usable shell -> exec probes skipped, host-side only
-# expect_fail: baseline defect tag for phase A/B (template-layer expectations)
 P = lambda desc, args, rx=None, hard=False: {"desc": desc, "args": args, "rx": rx, "hard": hard}
 REGISTRY = {
     "mcjoin":       {"sc": "/usr/bin/mcjoin -i eth0", "settle": 15,
@@ -54,14 +53,12 @@ REGISTRY = {
     "endhost":      {"sc": "/bin/sh -c 'rm -f /etc/ssh/ssh_host_* /root/.ssh/id_*; /bin/start-ssh.sh; exec sleep infinity'",
                      "settle": 25,
                      "probes": [P("sshd listening :22", ["sh", "-c", "netstat -tln 2>/dev/null | grep ':22 ' || ss -tln | grep ':22 '"], r":22", True)]},
-    "StoneWork":    {"expect_fail": "TPL", "settle": 25},   # template /root script missing -> punt_config bind error
     "OpenLDAP":     {"settle": 120, "probes": [P("slapd process", ["sh", "-c", "pgrep -f slapd"], r"\d", True)]},
     "FRRDockerLite":{"settle": 25, "probes": [P("vtysh show version", ["sh", "-c", "vtysh -c 'show version' 2>&1 | head -3"], r"FRR", True)]},
     "FRRDocker":    {"settle": 25, "probes": [P("vtysh show version", ["sh", "-c", "vtysh -c 'show version' 2>&1 | head -3"], r"FRR", True)]},
-    # AAA: template-layer (re-characterized 12-08, no longer defect C) — image Cmd
-    # runs /sbin/starter.sh which backgrounds freeradius+tacacs via init.d then
-    # `exec bash -i` -> exits 0 on stdin EOF = non-blocking start_command family
-    "AAA":          {"expect_fail": "TPL", "settle": 30,
+    # AAA: image Cmd runs /sbin/starter.sh which backgrounds freeradius+tacacs
+    # via init.d then `exec bash -i`; container stays up on GNS3's tty+stdin
+    "AAA":          {"settle": 30,
                      "probes": [P("freeradius process", ["sh", "-c", "pgrep -f freeradius"], r"\d", False)]},
     "Python-Go-Perl-PHP": {"settle": 25, "probes": [P("language runtimes", ["sh", "-c", "python3 --version 2>&1 | head -1; php -v 2>&1 | head -1"], r".", False)]},
     "DNS":          {"settle": 15, "probes": [P("dns daemon", ["sh", "-c", "pgrep -f 'dnsmasq|named|unbound|coredns'"], r"\d", False)]},
@@ -78,23 +75,6 @@ REGISTRY = {
     "Cisco IOL-XE": {"no_shell": True, "settle": 30},
     "Cisco IOL-L2": {"no_shell": True, "settle": 30},
     "NFS-ImageServer": {"settle": 15},   # bare guest by design (Cmd=bash -i, no daemons)
-}
-
-# --------------------------------------------------- baseline (12-08 musl round)
-# deployed busybox swapped to musl static-pie (67dde9ae5 + binary swap, server
-# restart 11:04). defect C expected FULLY fixed (musl su probe succeeds directly,
-# zero Fatal-glibc noise). AAA moved out of C: template-layer exit-0 (starter.sh
-# `exec bash -i` EOF), same family as StoneWork/mcjoin/endhost.
-# defect D: .gns3_perms paths carry legacy /hostvol prefix + 1000:1000 ownership
-# defect E: ownership helper cannot re-establish extra_volumes -> 409 on
-#           stop->start and after project close->open (phase C gate)
-# defect F: helper mass-cleanup leaves wedged nodes (404 No such container)
-BASELINE = {
-    "C":   {"templates": ["Python-Go-Perl-PHP"], "phase": "AB",
-            "signature": r"139|Fatal glibc error"},
-    "TPL": {"templates": ["StoneWork", "AAA"], "phase": "AB"},
-    "E":   {"templates": "*", "phase": "C", "signature": r"Ownership helper|helper.*failed"},
-    "F":   {"templates": "*", "phase": "C", "signature": r"No such container"},
 }
 
 # ------------------------------------------------------------------ API layer
@@ -250,42 +230,13 @@ def watch_container(c, settle):
         time.sleep(3)
     return {"alive": bool(last and last["status"] == "running"), "state": last}
 
-def defect_tag(text, phase):
-    for tag, b in BASELINE.items():
-        if b["phase"] != phase or b.get("signature") is None:
-            continue
-        if re.search(b["signature"], text, re.I):
-            return tag
-    return None
-
-def expected_tag(tpl_name, phase):
-    for tag, b in BASELINE.items():
-        if b["phase"] == phase and (tpl_name in b["templates"] or "*" in b["templates"]):
-            return tag
-    return None
-
-def classify(tpl_name, phase, ok, tag, reg):
-    exp = reg.get("expect_fail")
-    expected_here = expected_tag(tpl_name, phase) is not None
-    if ok:
-        if exp or tag:
-            return f"FIXED({exp or tag})"
-        if expected_here:
-            return "PASS(was-known)"
-        return "PASS"
-    if tag and expected_here:
-        return f"FAIL-KNOWN({tag})"
-    if exp and not tag:
-        return f"FAIL-KNOWN({exp})"
-    return "FAIL-NEW"
-
 def run_ab(tpl, pid, outdir):
     name = None; rec = {"template": tpl["name"], "phase": "AB"}
     reg = REGISTRY.get(tpl["name"], {})
     try:
         st, node = api("POST", f"/projects/{pid}/templates/{tpl['template_id']}", {"x": 0, "y": 0})
         if st != 201:
-            rec.update({"verdict": "FAIL-NEW", "error": f"create {st}: {str(node)[:160]}"}); return rec
+            rec.update({"verdict": "FAIL", "error": f"create {st}: {str(node)[:160]}"}); return rec
         nid, name = node["node_id"], node["name"]
         rec["node_id"] = nid; rec["node_name"] = name
         props = merged(tpl)
@@ -300,9 +251,7 @@ def run_ab(tpl, pid, outdir):
         st, body = api("POST", f"/projects/{pid}/nodes/{nid}/start")
         rec["start_http"] = st
         if st not in (200, 201):
-            msg = str(body)
-            rec.update({"verdict": classify(tpl["name"], "AB", False, defect_tag(msg, "AB"), reg),
-                        "start_error": msg[:300]})
+            rec.update({"verdict": "FAIL", "alive": False, "start_error": str(body)[:300]})
             return rec
         c = container_of(name, pid); rec["container"] = c
         w = watch_container(c, reg.get("settle", 25))
@@ -310,9 +259,10 @@ def run_ab(tpl, pid, outdir):
         if not w["alive"]:
             tail = logs_tail(c) if c else "(no container)"
             rec["logs_tail"] = tail[:400]
-            rec["verdict"] = classify(tpl["name"], "AB", False, defect_tag(tail, "AB") or defect_tag(str(w["state"]), "AB"), reg)
+            rec["verdict"] = "FAIL"; rec["fail_reason"] = "container not alive"
             return rec
-        # ---- advanced-parameter functional checks (hard gates)
+        # ---- advanced-parameter functional checks (recorded; host-side fallback
+        #      covers no-shell images)
         checks = {}
         rc, o, _ = shell_probe(c, "printenv ADVTEST_ENV || echo MISSING")
         checks["env"] = "ok" if "matrix33" in o else f"fail({o[:40]})"
@@ -331,30 +281,31 @@ def run_ab(tpl, pid, outdir):
         rec["param_checks"] = checks
         # ---- template service probes (list args, no shell quoting hazards)
         probes = {}
+        probe_fail = None
         for p in reg.get("probes", []):
             rc, o = dexec(c, p["args"])
             hit = (re.search(p["rx"], o, re.I) is not None) if p["rx"] else (rc == 0)
             probes[p["desc"]] = ("ok" if hit else f"miss({o[:60]})")
             if p["hard"] and not hit:
-                rec["verdict"] = "FAIL-NEW(service)"  # refine below
-                rec["probe_fail"] = p["desc"]; rec["probe_out"] = o[:200]
+                probe_fail = p["desc"]; rec["probe_out"] = o[:200]
         rec["service_probes"] = probes
-        # ---- defect-D evidence: perms files with /hostvol
+        # ---- perms sanity: no legacy /hostvol prefix anywhere
         d_hits = []
         for m in mounts(c):
             src = m.get("Source", "")
             rc, o = sh(["cat", f"{src}/.gns3_perms"]) if src else (1, "")
             if rc == 0 and "/hostvol" in o:
                 d_hits.append(m.get("Destination"))
-        rec["defect_D_hostvol"] = d_hits
-        if rec.get("verdict") == "FAIL-NEW(service)":
-            rec["verdict"] = classify(tpl["name"], "AB", False, None, reg)
+        rec["perms_hostvol"] = d_hits
+        if probe_fail:
+            rec["verdict"] = "FAIL"; rec["fail_reason"] = f"service probe: {probe_fail}"
+        elif d_hits:
+            rec["verdict"] = "FAIL"; rec["fail_reason"] = "legacy /hostvol in .gns3_perms"
         else:
-            et = expected_tag(tpl["name"], "AB")
-            rec["verdict"] = f"FIXED({et})" if et else "PASS"
+            rec["verdict"] = "PASS"
         return rec
     except Exception as e:
-        rec["verdict"] = "FAIL-NEW(harness)"; rec["error"] = repr(e)[:200]
+        rec["verdict"] = "FAIL"; rec["fail_reason"] = f"harness: {repr(e)[:150]}"
         return rec
 
 def run_c(node, pid, outdir):
@@ -364,15 +315,14 @@ def run_c(node, pid, outdir):
         st, body = api("POST", f"/projects/{pid}/nodes/{node['node_id']}/start")
         rec["start_http"] = st
         if st not in (200, 201):
-            msg = str(body)
-            tag = defect_tag(msg, "C") or ("E" if re.search(r"helper|conflict", msg, re.I) else None)
-            rec.update({"alive": False, "start_error": msg[:300], "verdict": classify(node["template"], "C", False, tag, reg)})
+            rec.update({"alive": False, "start_error": str(body)[:300], "verdict": "FAIL",
+                        "fail_reason": f"start {st}"})
             return rec
         c = container_of(node["node_name"], pid); rec["container"] = c
         w = watch_container(c, reg.get("settle", 30))
         rec["alive"] = w["alive"]; rec["state"] = w["state"]
         if not w["alive"]:
-            rec["verdict"] = classify(node["template"], "C", False, defect_tag(str(w["state"]) + logs_tail(c), "C"), reg)
+            rec["verdict"] = "FAIL"; rec["fail_reason"] = "container not alive after reopen"
             return rec
         # persistence: marker + config + env must survive close/open + restart
         checks = {}
@@ -397,12 +347,12 @@ def run_c(node, pid, outdir):
             checks["persist_env"] = "ok(host-side)" if "ADVTEST_ENV" in o2 else f"fail(host: {o2[:40]})"
         rec["persist_checks"] = checks
         if any(str(v).startswith("fail") for v in checks.values()):
-            rec["verdict"] = "FAIL-NEW(persist)"
+            rec["verdict"] = "FAIL"; rec["fail_reason"] = "persist check"
         else:
-            rec["verdict"] = classify(node["template"], "C", True, "E", reg)
+            rec["verdict"] = "PASS"
         return rec
     except Exception as e:
-        rec["verdict"] = "FAIL-NEW(harness)"; rec["error"] = repr(e)[:200]
+        rec["verdict"] = "FAIL"; rec["fail_reason"] = f"harness: {repr(e)[:150]}"
         return rec
 
 # ----------------------------------------------------------------------- main
@@ -491,11 +441,10 @@ def main():
                   open(f"{outdir}/state_c.json", "w"), indent=1)
 
     if args.phase in ("all", "D") and templates:
-        # E-residual gate: plain restart (stop→start, same open session) on
-        # SACRIFICIAL nodes — the helper poison is sticky, so dedicated
-        # throwaway nodes are cycled and deleted; the main matrix is untouched.
-        # Known-good path (12-08, 67dde9ae5): params node plain-restart 409s
-        # (FAIL-KNOWN E2), pure template node passes (helper not engaged).
+        # plain-restart gate: stop→start in the same open session on SACRIFICIAL
+        # nodes (helper poison is sticky, so throwaway nodes are cycled and
+        # deleted; the main matrix is untouched). Params leg and pure-template
+        # leg must both restart with HTTP 200.
         sacrificial = []
         by_name = {t["name"]: t for t in templates}
         pick_p = by_name.get("Alpine Linux") or templates[0]   # stable image for clean-stop poison
@@ -510,13 +459,7 @@ def main():
             api("POST", f"/projects/{pid}/nodes/{nid}/start"); time.sleep(6)
             api("POST", f"/projects/{pid}/nodes/{nid}/stop"); time.sleep(3)
             st2, body2 = api("POST", f"/projects/{pid}/nodes/{nid}/start")
-            msg = str(body2)
-            if re.search(r"Ownership helper", msg):
-                verdict = "FAIL-KNOWN(E2)"
-            elif st2 in (200, 201):
-                verdict = "PASS"
-            else:
-                verdict = f"FAIL-NEW(HTTP{st2})"
+            verdict = "PASS" if st2 in (200, 201) else f"FAIL(HTTP{st2}: {str(body2)[:120]})"
             print(f"[D ] {tpl['name']} ({'params' if with_params else 'pure'}): plain-restart {st2} -> {verdict}")
         for nid in sacrificial:
             api("DELETE", f"/projects/{pid}/nodes/{nid}")
@@ -528,8 +471,13 @@ def main():
             if n.get("status") == "started":
                 api("POST", f"/projects/{pid}/nodes/{n['node_id']}/stop")
         time.sleep(3)
-        st, _ = api("DELETE", f"/projects/{pid}")
-        print(f"cleanup: project deleted (http {st})")
+        st, body = api("DELETE", f"/projects/{pid}")
+        # server deletes silently on success (204, empty body); print any body
+        # so warnings/errors are not swallowed (12-09 cleanup-audit lesson)
+        msg = (body.get("message") or body.get("warnings")) if isinstance(body, dict) else body
+        print(f"cleanup: project deleted (http {st})" + (f" server said: {str(msg)[:200]}" if msg else ""))
+        if st != 204:
+            print(f"cleanup: WARNING unexpected status {st}")
     print(f"artifacts: {outdir}")
 
 if __name__ == "__main__":

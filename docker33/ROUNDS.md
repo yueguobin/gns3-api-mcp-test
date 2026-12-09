@@ -41,7 +41,9 @@
 - **全绿复刻**：AB 29 PASS + PGPP FIXED(C) + AAA FIXED(TPL)、params 全落位 nested PUT；C 31 全 FIXED(E)/FIXED(TPL)、全活全持久（marker/config/env 三查全 ok，IOL×2 宿主侧口径）；D 门 Alpine params plain-restart 200 + webterm pure 200（E2 修保持）。**零 FAIL-NEW**。IOL×2 容器内 MISSING（无 shell）与 Network Automation extra_hosts MISSING 为上轮同款镜像层噪音，逐字节复刻。
 - **`.gns3_perms` 注释行 = 行为学补证（本轮新发现，非缺陷）**：新构建对 extra_volumes 一律写 `# gns3: volume not provided by the image` 注释行进 .gns3_perms（三活体每只 1 行；上轮口径内为 0 行、注释行只见于 NFS/IOL 种子）——恰好补上 de1f 轮悬案：**init.sh 注释跳过修法首次受行为学验证**（注释行在场 × INIT 日志 chmod/chown 噪音 0/0/0）。`/opt/advtest33` 行本身仍 `755:1000:1000` 正常生效。
 - **dcheck（两跑：run-155534 脚本 own 表路径 bug 手工补齐取证后删项目；run-155813 修正版 ALL-GREEN）**：Fatal glibc 0/0/0；INIT 噪音 0/0/0；属主 10/10 native——tac_plus.conf 644:0:0、radiusd.conf **现位于 /etc/freeradius/3.0/**（640:101:101，de1f 轮记录未带路径，本轮定案）、freeradius 顶目录 2751:101:101（=perms 记录）、etc/network 755:1000:1000 ×3、slapd.d 与 openldap-data 700:911:911（内层 ls Permission denied 旁证复现）、/opt/advtest33 755:1000:1000。
-- **harness 变更**：新增 `dcheck.py` 固化三活体证据流（OWN 表按 mount destination 精确匹配；注释行计入正常、仅 noise>0 才判缺陷）。证据项目 `matrix33-dcheck-155813 = c6557f2b` 现存（三活体运行中）。
+- **harness 变更**：新增 `dcheck.py` 固化三活体证据流（OWN 表按 mount destination 精确匹配；注释行计入正常、仅 noise>0 才判缺陷）。
+- **harness 简化（12-09 晚，用户决定）**：**FIXED/FAIL-KNOWN 基线标记机制退役**——缺陷 C/D/E/E2/TPL 周期已全修全验，verdict 改二元 PASS/FAIL+fail_reason；删 BASELINE 字典+classify/defect_tag/expected_tag 三函数，REGISTRY 删 StoneWork 条目、AAA 摘 expect_fail，Phase D 门输出纯 PASS/FAIL(HTTP…)。三模板冒烟（Alpine/haproxy/FRRDocker）AB/C/D 全过。历史标签语义保留在本文件历轮记录中。
+- **清理测试补课（用户审计三点：清理测试/目录核查/响应体检查，均成立）**：①受控清理测试——带运行 Alpine 节点的项目直接 DELETE：**204+空响应体**（服务器静默成功，无警告消息通道）、容器/目录/项目列表三查全净；②事后核查历史两笔删除（2bb21b44 带运行态强删、c6557f2b 停后删）目录均已被服务器摘除；③matrix.py cleanup 改为打印非空响应体+非 204 告警。注意本部署 server stdout=/dev/pts/5 不落盘，历史日志无法回查，响应体是唯一消息通道。清理总账：证据项目 c6557f2b 已删、14 个孤儿容器（2 周~2 月旧项目）清零、孤儿 project-files 目录 bb08f2d2(50M)+e372c16e 删除（**e372 残 584K 容器属主文件需 sudo**）、GNS3.* 容器 0。历史 dcheck 项目（b1b0/de1f）作者重部署时已清——服务器侧证据清零，历史以 out/ 产物+本文件为准。
 
 ## 留证项目（GNS3 服务器上）
 

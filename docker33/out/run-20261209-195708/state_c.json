@@ -1,0 +1,65 @@
+{
+ "project_id": "9f0c2597-0df2-484b-bc98-a378b5315e73",
+ "results_c": [
+  {
+   "template": "Alpine Linux",
+   "node_id": "739012d9-19e1-4c51-a5bd-481742302333",
+   "node_name": "AlpineLinux-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.AlpineLinux-1.9f0c2597-0df2-484b-bc98-a378b5315e73",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "template": "FRRDocker",
+   "node_id": "f6121a27-81a2-43ef-bfcd-5542d27f143f",
+   "node_name": "FRRDocker-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.FRRDocker-1.9f0c2597-0df2-484b-bc98-a378b5315e73",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "template": "haproxy",
+   "node_id": "abfc5081-970f-4022-af03-7619084e72e9",
+   "node_name": "haproxy-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.haproxy-1.9f0c2597-0df2-484b-bc98-a378b5315e73",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "PASS"
+  }
+ ]
+}
