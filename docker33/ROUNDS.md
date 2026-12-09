@@ -6,6 +6,7 @@
 | 12-08 musl 轮 (run-110742/110921/111325) | 67dde9ae5 + **musl busybox v1.38.0 static-pie**（进程 11:04 重启） | **AB 31/33、C 29/33**；AAA 全翻面；Fatal glibc 0/0；D 属主原生；E 唯一残留=NFS | 见下 |
 | 12-08 b1b0 轮 (run-135334 + dcheck) | **b1b0bff4b** + init.sh 精简版 5480B（单路径 musl su，砍 SU_BIN 三级回退/CHOWN_BIN 偏好/farm 排除） | **AB 32/33、C 32/33、D 门全过，零 FAIL-NEW**；E 全修含 NFS；E2 修；唯一残留=perms 注释噪音（非致命） | out/run-20261208-135334、full-run-b1b0-135334.log、项目 matrix33-dcheck-b1b0=2a0ea8c9 |
 | 12-08 de1f 轮 (run-154829 + dcheck) | **de1fd335b** + init.sh 5528B（perms 循环加 `#` 注释跳过=上轮唯一残留的修法落地） | 32 模板口径（排 NFS+NOS×3）：**AB 29 PASS+2 FIXED+1 FAIL-KNOWN、C 29 FIXED(E)+AAA+StoneWork、D 门 200/200、零 FAIL-NEW**；dcheck 属主原生全对、Fatal 0/0/0、噪音 0/0/0 | out/run-20261208-154829、full-run-de1f-154829.log、项目 matrix33-dcheck-de1f=cb37e101 |
+| 12-09 3.1.0a8 轮 (run-155051 + dcheck×2) | **3.1.0a8 出包口径**（版本串无 dev 后缀；上轮 dev de1fd335b 之后 gns3server 较多更新） | 31 模板口径（StoneWork 已删+cEOS 已不在，总 36→34）：**AB 29 PASS+PGPP FIXED(C)+AAA FIXED(TPL)、C 31 FIXED(E)/FIXED(TPL) 全活全持久、D 门 200/200、零 FAIL-NEW**；dcheck 属主 9/9 原生、Fatal 0/0/0、噪音 0/0/0；**`.gns3_perms` 新增 `# gns3:` 注释行=行为学补证 init.sh 跳过修法** | out/run-20261209-155051、full-run-310a8-*.log、项目 matrix33-dcheck-*（见下） |
 
 ## musl 轮定案（12-08）
 
@@ -33,6 +34,14 @@
 - **dcheck（项目 matrix33-dcheck-de1f = cb37e101，AAA/PGPP/OpenLDAP 三活体）**：Fatal glibc 0/0/0；INIT 日志 chmod/chown 噪音 0/0/0；属主镜像原生——radiusd.conf 640:101:101、tac_plus.conf 644:0:0、etc/network 755 1000:1000、slapd.d 与 openldap-data 700:911:911（宿主侧 ls 内层 Permission denied=未 chown 给 server 用户的旁证）；freeradius/slapd 进程活。
 - **注释噪音修复未在行为学上受证**：本口径内所有 .gns3_perms 均 0 注释行（噪音源在 NFS/IOL 类种子），且 NFS 被排除——修法已静态确认在部署件里（init.sh:48），行为验证需单独起 NFS 节点，待作者侧或用户点头。
 - **StoneWork 模板已删（12-08 晚，用户操作）**：docker 模板 36→35，harness roster 下轮自动变 31。定性留档：上游 registry（grossmj 2021-10 入库，Pantheon.tech 维护）× 上游镜像漂移——`/root/stonework-gns3-startup.sh` 引用是 2021 年写入，现镜像（2023-08 构建）已不带该脚本 → 127 必死；PANTHEONtech/StoneWork 仓库已归档（archived=true，末次 push 2026-07），用户决定弃用。历轮 FAIL-KNOWN(TPL) 记录保留为历史。
+
+## 3.1.0a8 轮定案（12-09，出包口径部署 + gns3server 较多更新后复测）
+
+- **被测变化**：版本串 `3.1.0.dev8+de1fd335b` → `3.1.0a8`（无 dev 后缀=出包口径）；docker 模板总数 36→34（StoneWork 上轮已删、cEOS 已不在）；**本轮实测口径 31 张**，EXCLUDED 口径不变（SRLinux/XRd CP/cEOS/NFS，后两者已不存在仅表内空置）。
+- **全绿复刻**：AB 29 PASS + PGPP FIXED(C) + AAA FIXED(TPL)、params 全落位 nested PUT；C 31 全 FIXED(E)/FIXED(TPL)、全活全持久（marker/config/env 三查全 ok，IOL×2 宿主侧口径）；D 门 Alpine params plain-restart 200 + webterm pure 200（E2 修保持）。**零 FAIL-NEW**。IOL×2 容器内 MISSING（无 shell）与 Network Automation extra_hosts MISSING 为上轮同款镜像层噪音，逐字节复刻。
+- **`.gns3_perms` 注释行 = 行为学补证（本轮新发现，非缺陷）**：新构建对 extra_volumes 一律写 `# gns3: volume not provided by the image` 注释行进 .gns3_perms（三活体每只 1 行；上轮口径内为 0 行、注释行只见于 NFS/IOL 种子）——恰好补上 de1f 轮悬案：**init.sh 注释跳过修法首次受行为学验证**（注释行在场 × INIT 日志 chmod/chown 噪音 0/0/0）。`/opt/advtest33` 行本身仍 `755:1000:1000` 正常生效。
+- **dcheck（两跑：run-155534 脚本 own 表路径 bug 手工补齐取证后删项目；run-155813 修正版 ALL-GREEN）**：Fatal glibc 0/0/0；INIT 噪音 0/0/0；属主 10/10 native——tac_plus.conf 644:0:0、radiusd.conf **现位于 /etc/freeradius/3.0/**（640:101:101，de1f 轮记录未带路径，本轮定案）、freeradius 顶目录 2751:101:101（=perms 记录）、etc/network 755:1000:1000 ×3、slapd.d 与 openldap-data 700:911:911（内层 ls Permission denied 旁证复现）、/opt/advtest33 755:1000:1000。
+- **harness 变更**：新增 `dcheck.py` 固化三活体证据流（OWN 表按 mount destination 精确匹配；注释行计入正常、仅 noise>0 才判缺陷）。证据项目 `matrix33-dcheck-155813 = c6557f2b` 现存（三活体运行中）。
 
 ## 留证项目（GNS3 服务器上）
 

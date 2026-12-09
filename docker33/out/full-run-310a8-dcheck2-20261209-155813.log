@@ -1,0 +1,17 @@
+server: 3.1.0a8 (http 200)
+evidence project matrix33-dcheck-155813 = c6557f2b-3e28-4819-8061-f533a02b891a
+[dc] AAA                    alive=True proc=ok fatal=0 noise=0 hostvol=0 comments=1
+       own /etc/tacacs+/tac_plus.conf: native
+       own /etc/freeradius/3.0/radiusd.conf: native
+       own /etc/network: native
+       own /opt/advtest33: native
+[dc] Python-Go-Perl-PHP     alive=True proc=ok fatal=0 noise=0 hostvol=0 comments=1
+       own /etc/network: native
+       own /opt/advtest33: native
+[dc] OpenLDAP               alive=True proc=ok fatal=0 noise=0 hostvol=0 comments=1
+       own /etc/openldap/slapd.d: native
+       own /var/lib/openldap/openldap-data: native
+       own /etc/network: native
+       own /opt/advtest33: native
+artifacts: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261209-155813-dcheck  (project kept as evidence)
+dcheck verdict: ALL-GREEN

@@ -1,0 +1,79 @@
+{
+ "project": "matrix33-dcheck-155534",
+ "project_id": "2bb21b44-039c-4391-a239-435af593da76",
+ "server": "3.1.0a8",
+ "templates": {
+  "AAA": {
+   "template": "AAA",
+   "start_http": 200,
+   "alive": true,
+   "container": "GNS3.AAA-1.2bb21b44-039c-4391-a239-435af593da76",
+   "process": "ok",
+   "fatal_glibc": 0,
+   "init_noise": 0,
+   "perms": [
+    {
+     "mount": "/opt/advtest33",
+     "hostvol_lines": 0,
+     "comment_lines": 1,
+     "total_lines": 2
+    },
+    {
+     "mount": "/etc/freeradius",
+     "hostvol_lines": 0,
+     "comment_lines": 0,
+     "total_lines": 273
+    },
+    {
+     "mount": "/etc/tacacs+",
+     "hostvol_lines": 0,
+     "comment_lines": 0,
+     "total_lines": 2
+    }
+   ],
+   "ownership": {
+    "etc/tac_plus": "got[stat: cannot statx '/home/yueguobin/GNS3/projects/2bb21b44-039c-4391-a239-435af593da76/project-files/docker/7048c91a-7004-4f5e-9dc5-8902b6305089/etc/tacacs+/etc/tac_plus': No such file or directory] (want 644 0 0)",
+    "etc/raddb/radiusd.conf": "got[stat: cannot statx '/home/yueguobin/GNS3/projects/2bb21b44-039c-4391-a239-435af593da76/project-files/docker/7048c91a-7004-4f5e-9dc5-8902b6305089/etc/tacacs+/etc/raddb/radiusd.conf': No such file or directory] (want 640 101 101)"
+   }
+  },
+  "Python-Go-Perl-PHP": {
+   "template": "Python-Go-Perl-PHP",
+   "start_http": 200,
+   "alive": true,
+   "container": "GNS3.Python-Go-Perl-PHP-1.2bb21b44-039c-4391-a239-435af593da76",
+   "process": "ok",
+   "fatal_glibc": 0,
+   "init_noise": 0,
+   "perms": [
+    {
+     "mount": "/opt/advtest33",
+     "hostvol_lines": 0,
+     "comment_lines": 1,
+     "total_lines": 2
+    }
+   ],
+   "ownership": {}
+  },
+  "OpenLDAP": {
+   "template": "OpenLDAP",
+   "start_http": 200,
+   "alive": true,
+   "container": "GNS3.OpenLDAP-1.2bb21b44-039c-4391-a239-435af593da76",
+   "process": "ok",
+   "fatal_glibc": 0,
+   "init_noise": 0,
+   "perms": [
+    {
+     "mount": "/opt/advtest33",
+     "hostvol_lines": 0,
+     "comment_lines": 1,
+     "total_lines": 2
+    }
+   ],
+   "ownership": {
+    "etc/openldap/slapd.d": "got[stat: cannot statx '/home/yueguobin/.local/share/GNS3/docker/etc/openldap/slapd.d': No such file or directory] (want 700 911 911)",
+    "var/lib/openldap/openldap-data": "got[stat: cannot statx '/home/yueguobin/.local/share/GNS3/docker/var/lib/openldap/openldap-data': No such file or directory] (want 700 911 911)"
+   }
+  }
+ }
+}

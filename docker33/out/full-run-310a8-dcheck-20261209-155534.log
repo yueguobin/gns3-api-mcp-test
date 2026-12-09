@@ -1,0 +1,11 @@
+server: 3.1.0a8 (http 200)
+evidence project matrix33-dcheck-155534 = 2bb21b44-039c-4391-a239-435af593da76
+[dc] AAA                    alive=True proc=ok fatal=0 noise=0 hostvol=0 comments=1
+       own etc/tac_plus: got[stat: cannot statx '/home/yueguobin/GNS3/projects/2bb21b44-039c-4391-a239-435af593da76/project-files/docker/7048c91a-7004-4f5e-9dc5-8902b6305089/etc/tacacs+/etc/tac_plus': No such file or directory] (want 644 0 0)
+       own etc/raddb/radiusd.conf: got[stat: cannot statx '/home/yueguobin/GNS3/projects/2bb21b44-039c-4391-a239-435af593da76/project-files/docker/7048c91a-7004-4f5e-9dc5-8902b6305089/etc/tacacs+/etc/raddb/radiusd.conf': No such file or directory] (want 640 101 101)
+[dc] Python-Go-Perl-PHP     alive=True proc=ok fatal=0 noise=0 hostvol=0 comments=1
+[dc] OpenLDAP               alive=True proc=ok fatal=0 noise=0 hostvol=0 comments=1
+       own etc/openldap/slapd.d: got[stat: cannot statx '/home/yueguobin/.local/share/GNS3/docker/etc/openldap/slapd.d': No such file or directory] (want 700 911 911)
+       own var/lib/openldap/openldap-data: got[stat: cannot statx '/home/yueguobin/.local/share/GNS3/docker/var/lib/openldap/openldap-data': No such file or directory] (want 700 911 911)
+artifacts: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261209-155534-dcheck  (project kept as evidence)
+dcheck verdict: ATTENTION: ['AAA', 'Python-Go-Perl-PHP', 'OpenLDAP']

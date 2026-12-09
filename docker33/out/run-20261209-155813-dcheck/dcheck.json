@@ -1,0 +1,86 @@
+{
+ "project": "matrix33-dcheck-155813",
+ "project_id": "c6557f2b-3e28-4819-8061-f533a02b891a",
+ "server": "3.1.0a8",
+ "templates": {
+  "AAA": {
+   "template": "AAA",
+   "start_http": 200,
+   "alive": true,
+   "container": "GNS3.AAA-1.c6557f2b-3e28-4819-8061-f533a02b891a",
+   "process": "ok",
+   "fatal_glibc": 0,
+   "init_noise": 0,
+   "perms": [
+    {
+     "mount": "/opt/advtest33",
+     "hostvol_lines": 0,
+     "comment_lines": 1,
+     "total_lines": 2
+    },
+    {
+     "mount": "/etc/freeradius",
+     "hostvol_lines": 0,
+     "comment_lines": 0,
+     "total_lines": 273
+    },
+    {
+     "mount": "/etc/tacacs+",
+     "hostvol_lines": 0,
+     "comment_lines": 0,
+     "total_lines": 2
+    }
+   ],
+   "ownership": {
+    "/etc/tacacs+/tac_plus.conf": "native",
+    "/etc/freeradius/3.0/radiusd.conf": "native",
+    "/etc/network": "native",
+    "/opt/advtest33": "native"
+   }
+  },
+  "Python-Go-Perl-PHP": {
+   "template": "Python-Go-Perl-PHP",
+   "start_http": 200,
+   "alive": true,
+   "container": "GNS3.Python-Go-Perl-PHP-1.c6557f2b-3e28-4819-8061-f533a02b891a",
+   "process": "ok",
+   "fatal_glibc": 0,
+   "init_noise": 0,
+   "perms": [
+    {
+     "mount": "/opt/advtest33",
+     "hostvol_lines": 0,
+     "comment_lines": 1,
+     "total_lines": 2
+    }
+   ],
+   "ownership": {
+    "/etc/network": "native",
+    "/opt/advtest33": "native"
+   }
+  },
+  "OpenLDAP": {
+   "template": "OpenLDAP",
+   "start_http": 200,
+   "alive": true,
+   "container": "GNS3.OpenLDAP-1.c6557f2b-3e28-4819-8061-f533a02b891a",
+   "process": "ok",
+   "fatal_glibc": 0,
+   "init_noise": 0,
+   "perms": [
+    {
+     "mount": "/opt/advtest33",
+     "hostvol_lines": 0,
+     "comment_lines": 1,
+     "total_lines": 2
+    }
+   ],
+   "ownership": {
+    "/etc/openldap/slapd.d": "native",
+    "/var/lib/openldap/openldap-data": "native",
+    "/etc/network": "native",
+    "/opt/advtest33": "native"
+   }
+  }
+ }
+}
