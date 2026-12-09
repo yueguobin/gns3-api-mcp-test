@@ -47,6 +47,7 @@
 - **Phase E 新增（12-09 晚，用户点名补全生命周期：增删改查/错误告警消息/删除后残留）**：先 21 探针（P01–P21）curl 逐接口抓状态码+完整响应体定型"正确长什么样"→ `API_CONTRACTS.md` 契约基线 → matrix.py 新增 `--phase E` 23 项断言（正向生命周期 201/204 空体、负路径 404 code 体系 node_not_found/project_not_found/not_found、422 validation_error/unprocessable_content、409 compute_conflict、未知属性 200 静默丢弃、残留三查、全服孤儿扫描）。**E 全绿 23/23**。
 - **契约定型中的两个反转（教训入库）**：①首轮探针按节点 uuid grep 容器名=空转（容器名=GNS3.<节点名>.<项目uuid> 不含节点 uuid），误判"stop 移除容器"——按名字匹配复测定案 **stop 后容器 Exited(137) 驻留**（SIGKILL 强停），驻留容器由节点/项目 DELETE 清理；②harness `api()` HTTPError 路径把错误响应体包成 `{"message":"<原始JSON>"}` 双包裹不解析 → Phase E 首跑 8 假 FAIL——已改 json.loads 优先。另：错误 message 内嵌服务器源码路径 traceback 帧（dev checkout 签名）、compute 注册名=字面量 `unknow.localhost (controller)`（DB 数据非代码 typo），两者均不入断言锚点。
 - **Phase E 首跑即抓 harness 自身两 bug**（双包裹 + P19-21 第三腿拼成嵌套路由 `/projects/{已删pid}/<uuid>` 得通用 not_found，应为顶层），修正后 standalone E 全绿；`--only` 两模板全流程 AB+C+D+E 集成验证通过。
+- **深度残留审计（用户追问"server 返回完成≠真清理"后升级，E 23→26 断言）**：六落盘面与 API 响应独立核查——projects/ 树 find 字符串级 0 命中、容器 0、docker 匿名卷零增量（docker rm 不带 -v 的盲区）、控制器 DB `~/.config/GNS3/3.1/gns3_controller.db` 内容级 grep 已删 uuid 0 命中（阳性对照活项目命中 1）、全局状态目录 0、延迟 15s 复查仍 0。新增 P24（延迟深挖+DB 内容）/P25（匿名卷增量）/P26（孤儿扫描，原 P23 顺位）；发现顺带修掉 P25/P26 间 out 变量复用 bug。Phase E 26/26 ALL-GREEN。
 
 ## 留证项目（GNS3 服务器上）
 

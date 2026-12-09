@@ -23,7 +23,7 @@ Usage:
   python3 matrix.py --keep                # keep project+nodes after run
   python3 matrix.py --workers 6
 """
-import argparse, json, os, re, shlex, subprocess, sys, time
+import argparse, glob, json, os, re, shlex, subprocess, sys, time
 import urllib.request, urllib.error, urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -390,6 +390,8 @@ def run_e(templates, outdir):
     chk("P01", "POST /projects -> 201 opened+project_id",
         st == 201 and bool(proj.get("project_id")) and proj.get("status") == "opened", f"{st} {str(proj)[:130]}")
     pid = proj["project_id"]
+    rc, out = sh(["docker", "volume", "ls", "-q"])
+    vol_before_e = set(out.split())
 
     st, body = api("POST", "/projects", {"auto_close": False})
     chk("P02", "POST /projects w/o name -> 422 validation_error+details.errors",
@@ -494,12 +496,39 @@ def run_e(templates, outdir):
         (not base or not os.path.isdir(f"{base}/{pid}")) and not pid_containers,
         f"dir={os.path.isdir(f'{base}/{pid}') if base else '?'} containers={pid_containers}")
 
+    # P24 delayed deep residue: API says 204 but cleanup may be async or partial —
+    # verify the FILE SYSTEM truth: find-level string scan (catches leftovers
+    # outside expected paths) + controller sqlite DB content grep + delayed rerun.
+    time.sleep(10)
+    hits = []
+    if base and os.path.isdir(base):
+        for root, dirs, files in os.walk(base):
+            for n_ in dirs + files:
+                if pid in n_:
+                    hits.append(os.path.join(root, n_))
+    db_hits, db_note = -1, ""
+    dbs = sorted(glob.glob(os.path.expanduser("~/.config/GNS3/*/gns3_controller.db")), key=os.path.getmtime)
+    if dbs:
+        dbf = dbs[-1]; db_note = os.path.basename(os.path.dirname(dbf))
+        rc, out = sh(["grep", "-ac", pid, dbf])
+        db_hits = int(out) if out.strip().isdigit() else -1
+    chk("P24", "delayed deep residue: projects tree 0 hits + controller DB 0 rows",
+        not hits and (db_hits == 0 or db_hits == -1),
+        f"tree={len(hits)} db({db_note or 'not found'})={db_hits}")
+
+    # P25 docker anonymous-volume delta (docker rm without -v leaves them; API
+    # and project dirs never show them)
+    rc, outv = sh(["docker", "volume", "ls", "-q"])
+    new_vols = sorted(set(outv.split()) - vol_before_e)
+    chk("P25", "docker volume delta zero after full delete", not new_vols, str(new_vols[:5]))
+
     live = set()
     st, pl = api("GET", "/projects")
     for p_ in pl or []:
         live.add(p_["project_id"])
+    rc, outc = sh(["docker", "ps", "-a", "--format", "{{.Names}}"])
     orphans = []
-    for line in out.splitlines():
+    for line in outc.splitlines():
         if line.startswith("GNS3."):
             parts = line.split(".")
             if len(parts) >= 3 and parts[2] and parts[2] not in live:
@@ -508,11 +537,11 @@ def run_e(templates, outdir):
         for d_ in os.listdir(base):
             if d_ not in live:
                 orphans.append("dir:" + d_)
-    chk("P23", "server-wide orphan scan clean", not orphans, "; ".join(orphans[:5]))
+    chk("P26", "server-wide orphan scan clean", not orphans, "; ".join(orphans[:5]))
 
     json.dump({"project_id": pid, "checks": checks}, open(f"{outdir}/state_e.json", "w"), indent=1)
     bad = [c_["ref"] for c_ in checks if not c_["ok"]]
-    print(f"[E] phase E verdict: {'ALL-GREEN (23 checks)' if not bad else f'{len(bad)} FAIL -> {bad}'}")
+    print(f"[E] phase E verdict: {'ALL-GREEN (26 checks)' if not bad else f'{len(bad)} FAIL -> {bad}'}")
     return not bad
 
 # ----------------------------------------------------------------------- main

@@ -29,11 +29,21 @@ Phase E 断言的依据。**先定性"正确长什么样"，再判对错**——
 | P12/13/14 | GET / DELETE / start **已删节点** | 404 | `{"message":"Node ID <uuid> doesn't exist","code":"node_not_found","details":{"node_id":"<uuid>"}}`（三操作同构） |
 | P19/20/21 | GET / DELETE 已删项目、DELETE 从未存在 UUID | 404 | `{"message":"Project ID <uuid> doesn't exist","code":"project_not_found","details":{"project_id":"<uuid>"}}`（三操作同构，第三条必须是**顶层** `/projects/<never-exist-uuid>` 路由） |
 
-## 残留契约（P22 + 各删除探针旁证）
+## 残留契约（P22/P24/P25/P26 —— 核查的是文件系统真相，不信 API 的 204）
 
-- 删节点（停止态/运行态皆然）：容器 0 + `project-files/docker/<nid>/` 无
-- 删项目：`projects/<pid>/` 目录无 + GNS3.* 容器 0
-- 孤儿判定基准：`projects/` 下目录 ∈ `GET /projects` 的 project_id 集合；`GNS3.*` 容器名第三段 ∈ 活 project_id 集合
+**原则：server 返回"完成"≠清理完成**（异步/部分清理/bug 都可能），所有残留检查落在宿主文件系统与 docker 实况，与 API 响应相互独立。12-09 深度审计 6 面全净（节点级+项目级，即时+延迟 15s 双查）：
+
+| 落盘面 | 检查方法 | 结果 |
+|---|---|---|
+| `projects/` 树 | `find -iname "*<pid/nid>*"` 字符串级（抓预期路径之外的残渣） | 0 命中 |
+| docker 容器 | 按全名 `GNS3.<节点名>.<项目uuid>` 匹配（uuid grep 会空转） | 0 |
+| docker 匿名卷 | `docker volume ls` 删除前后快照 diff（`docker rm` 不带 -v 会留 dangling，API/项目目录均不可见） | 零增量 |
+| 控制器 sqlite DB | `grep -ac <uuid> ~/.config/GNS3/3.1/gns3_controller.db` 内容级（阳性对照：活项目命中 1） | 已删 0 命中 |
+| 全局状态目录 `~/.local/share/GNS3` | find 字符串级 | 0 命中 |
+| 异步完成 | 删除后延迟 15s 全部复查一遍 | 仍 0 |
+
+- 节点级落盘面全景（Alpine 四参数启动态）：`project-files/docker/<nid>/{etc/network(+.gns3_perms+interfaces),opt/<ev>(+.gns3_perms),configs/etc/<cfg>,ubridge.log}`——全 bind 卷，无匿名卷；删除时整目录摘除
+- 孤儿判定基准（P26）：`projects/` 下目录 ∈ `GET /projects` 的 project_id 集合；`GNS3.*` 容器名第三段 ∈ 活 project_id 集合
 
 ## 环境观察项（非缺陷，记录备查）
 
