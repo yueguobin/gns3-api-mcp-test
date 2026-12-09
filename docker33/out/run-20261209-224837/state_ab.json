@@ -1,0 +1,820 @@
+{
+ "project_id": "a3a820ad-b360-4a40-bd11-0b42a926572b",
+ "results": [
+  {
+   "template": "AAA",
+   "phase": "AB",
+   "node_id": "429397f0-df4a-42a5-9fa5-f57b2f79aa0e",
+   "node_name": "AAA-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.AAA-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "freeradius process": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Alpine Linux",
+   "phase": "AB",
+   "node_id": "8957356e-30e2-4c77-8e91-779ba16371b0",
+   "node_name": "AlpineLinux-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.AlpineLinux-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Chromium",
+   "phase": "AB",
+   "node_id": "f62842d9-3061-44e0-97cd-a4c6cd1170ff",
+   "node_name": "Chromium-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.Chromium-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Cisco IOL-L2",
+   "phase": "AB",
+   "node_id": "75a4329c-3406-460d-8064-48ae14bed369",
+   "node_name": "CiscoIOL-L2-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.CiscoIOL-L2-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "fail(MISSING\nsh: line 0: printenv: not found)",
+    "extra_hosts": "fail(MISSING\nsh: line 0: grep: not found)",
+    "extra_configs": "fail(MISSING)",
+    "extra_volumes": "ok(host-side)"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Cisco IOL-XE",
+   "phase": "AB",
+   "node_id": "9e7a0b7f-54d5-4e48-a152-375510cc0b84",
+   "node_name": "CiscoIOL-XE-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.CiscoIOL-XE-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "fail(MISSING\nsh: line 0: printenv: not found)",
+    "extra_hosts": "fail(MISSING\nsh: line 0: grep: not found)",
+    "extra_configs": "fail(MISSING)",
+    "extra_volumes": "ok(host-side)"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Cisco PyATS",
+   "phase": "AB",
+   "node_id": "efd74314-e763-4c52-9db9-9e2c2b99bdde",
+   "node_name": "CiscoPyATS-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.CiscoPyATS-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "DNS",
+   "phase": "AB",
+   "node_id": "fabc8033-e898-4dcc-83ee-ce3a16fdafc5",
+   "node_name": "DNS-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.DNS-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "dns daemon": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "FRRDocker",
+   "phase": "AB",
+   "node_id": "4d4387e9-e09f-4d0d-8f3d-afe98a88e099",
+   "node_name": "FRRDocker-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_command": "template: /usr/lib/frr/docker-start",
+   "start_http": 200,
+   "container": "GNS3.FRRDocker-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "vtysh show version": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "FRRDockerLite",
+   "phase": "AB",
+   "node_id": "9c79c552-54e6-46b6-99bc-c0e0cb2b0a43",
+   "node_name": "FRRDockerLite-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_command": "template: /usr/lib/frr/docker-start",
+   "start_http": 200,
+   "container": "GNS3.FRRDockerLite-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "vtysh show version": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "GNS3 Web UI",
+   "phase": "AB",
+   "node_id": "99ee9c24-656e-41d5-878a-da90e2d0ea79",
+   "node_name": "GNS3WebUI-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.GNS3WebUI-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "nginx": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Jupyter",
+   "phase": "AB",
+   "node_id": "3cf56773-e0a9-49dc-8517-9e5fc73dbe42",
+   "node_name": "Jupyter-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.Jupyter-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "jupyter": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Jupyter 2.7",
+   "phase": "AB",
+   "node_id": "31d70dc1-ca80-44a5-b0c8-ab4f17a19736",
+   "node_name": "Jupyter2.7-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.Jupyter2.7-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "jupyter": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Kali Linux CLI",
+   "phase": "AB",
+   "node_id": "f00f4ba1-6d40-40eb-b6f9-695665d82309",
+   "node_name": "KaliLinuxCLI-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.KaliLinuxCLI-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "MikroTik WinBox 2026",
+   "phase": "AB",
+   "node_id": "76ebbdae-ad5c-434d-a20a-8d37faed68a5",
+   "node_name": "MikroTikWinBox2026-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.MikroTikWinBox2026-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Mikrotik WinBox",
+   "phase": "AB",
+   "node_id": "ef62c1fe-b204-4ced-a7ee-ade52e20b398",
+   "node_name": "MikrotikWinBox-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.MikrotikWinBox-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Network Automation",
+   "phase": "AB",
+   "node_id": "b22d9e73-4024-4e6a-a860-d84f59b8e3a1",
+   "node_name": "NetworkAutomation-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.NetworkAutomation-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "fail(MISSING)",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "py/nautobot": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Onos",
+   "phase": "AB",
+   "node_id": "1ca5b2cb-dad2-45ea-8db6-432c7f340ea8",
+   "node_name": "Onos-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.Onos-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "java": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Open vSwitch",
+   "phase": "AB",
+   "node_id": "cd2cfca9-f069-4a8a-b52c-236ffb9eb004",
+   "node_name": "OpenvSwitch-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.OpenvSwitch-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "ovsdb-server": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Open vSwitch management",
+   "phase": "AB",
+   "node_id": "0c691fef-93e3-4a06-b1e8-7f30e0ed4673",
+   "node_name": "OpenvSwitchmanagement-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.OpenvSwitchmanagement-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "ovsdb-server": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Open vSwitch with SNMP",
+   "phase": "AB",
+   "node_id": "c0911602-9925-4b9a-9514-390d541efcb0",
+   "node_name": "OpenvSwitchwithSNMP-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.OpenvSwitchwithSNMP-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "ovsdb-server": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "OpenLDAP",
+   "phase": "AB",
+   "node_id": "524b2394-4a29-4d01-a1c7-6a108a48f834",
+   "node_name": "OpenLDAP-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.OpenLDAP-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "slapd process": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Ostinato Wireshark",
+   "phase": "AB",
+   "node_id": "29672c9d-3310-4338-acf5-dce6e5096f81",
+   "node_name": "OstinatoWireshark-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.OstinatoWireshark-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Python-Go-Perl-PHP",
+   "phase": "AB",
+   "node_id": "57ce3b3f-a5a9-49a3-9eff-6e6c91734592",
+   "node_name": "Python-Go-Perl-PHP-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.Python-Go-Perl-PHP-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "language runtimes": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Toolbox",
+   "phase": "AB",
+   "node_id": "c50a0017-19ef-4095-a6b8-4edd517e321e",
+   "node_name": "Toolbox-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.Toolbox-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "Ubuntu Docker Guest",
+   "phase": "AB",
+   "node_id": "daf9da43-c129-4e2b-93c3-e0391fb7a8df",
+   "node_name": "UbuntuDockerGuest-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.UbuntuDockerGuest-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "WordPress",
+   "phase": "AB",
+   "node_id": "0eb7ab57-b337-4772-a686-1f3e453bc741",
+   "node_name": "WordPress-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.WordPress-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "web stack": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "endhost",
+   "phase": "AB",
+   "node_id": "63304037-5092-4798-8b8a-8ef85d5e40e1",
+   "node_name": "endhost-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_command": "workaround: /bin/sh -c 'rm -f /etc/ssh/ssh_host_* /root/.ssh/id_*; /bin/",
+   "start_http": 200,
+   "container": "GNS3.endhost-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "sshd listening :22": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "haproxy",
+   "phase": "AB",
+   "node_id": "abe86776-74bb-4cb0-867c-7703afb4e9cd",
+   "node_name": "haproxy-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.haproxy-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "haproxy process": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "ipterm",
+   "phase": "AB",
+   "node_id": "fcb2f616-a0af-4271-86e6-8bdfd47dacab",
+   "node_name": "ipterm-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.ipterm-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "mcjoin",
+   "phase": "AB",
+   "node_id": "6cc52a21-593f-428b-83b8-97313b8e5400",
+   "node_name": "mcjoin-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_command": "workaround: /usr/bin/mcjoin -i eth0",
+   "start_http": 200,
+   "container": "GNS3.mcjoin-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "mcjoin process": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "webterm",
+   "phase": "AB",
+   "node_id": "92811de6-9547-4449-bbf0-fae35701d997",
+   "node_name": "webterm-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.webterm-1.a3a820ad-b360-4a40-bd11-0b42a926572b",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  }
+ ]
+}

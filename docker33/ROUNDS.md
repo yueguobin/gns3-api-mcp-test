@@ -7,6 +7,7 @@
 | 12-08 b1b0 轮 (run-135334 + dcheck) | **b1b0bff4b** + init.sh 精简版 5480B（单路径 musl su，砍 SU_BIN 三级回退/CHOWN_BIN 偏好/farm 排除） | **AB 32/33、C 32/33、D 门全过，零 FAIL-NEW**；E 全修含 NFS；E2 修；唯一残留=perms 注释噪音（非致命） | out/run-20261208-135334、full-run-b1b0-135334.log、项目 matrix33-dcheck-b1b0=2a0ea8c9 |
 | 12-08 de1f 轮 (run-154829 + dcheck) | **de1fd335b** + init.sh 5528B（perms 循环加 `#` 注释跳过=上轮唯一残留的修法落地） | 32 模板口径（排 NFS+NOS×3）：**AB 29 PASS+2 FIXED+1 FAIL-KNOWN、C 29 FIXED(E)+AAA+StoneWork、D 门 200/200、零 FAIL-NEW**；dcheck 属主原生全对、Fatal 0/0/0、噪音 0/0/0 | out/run-20261208-154829、full-run-de1f-154829.log、项目 matrix33-dcheck-de1f=cb37e101 |
 | 12-09 3.1.0a8 轮 (run-155051 + dcheck×2) | **3.1.0a8 出包口径**（版本串无 dev 后缀；上轮 dev de1fd335b 之后 gns3server 较多更新） | 31 模板口径（StoneWork 已删+cEOS 已不在，总 36→34）：**AB 29 PASS+PGPP FIXED(C)+AAA FIXED(TPL)、C 31 FIXED(E)/FIXED(TPL) 全活全持久、D 门 200/200、零 FAIL-NEW**；dcheck 属主 9/9 原生、Fatal 0/0/0、噪音 0/0/0；**`.gns3_perms` 新增 `# gns3:` 注释行=行为学补证 init.sh 跳过修法** | out/run-20261209-155051、full-run-310a8-*.log、项目 matrix33-dcheck-*（见下） |
+| 12-09 3.1.0a8 全量四阶段轮 (run-224838) | 同上，首次 AB+C+D+**E** 全链（31 模板口径，EXCLUDED 不变） | **AB 31/31、C 31/31、D 2/2 全 PASS；E 25/26——唯一 FAIL=P26 harness 解析 bug**（节点名带点：`Jupyter2.7-1` 的容器名 `GNS3.Jupyter2.7-1.<uuid>` split(".")[2] 取到 `7-1` 误判孤儿；rsplit 取末段修复，standalone 复跑 26/26 ALL-GREEN）；**服务器侧零真孤儿**（容器/项目/目录三查全净）；cleanup 204 静默 | out/run-20261209-224838、full-run-310a8-full-*.log |
 
 ## musl 轮定案（12-08）
 
@@ -48,6 +49,7 @@
 - **契约定型中的两个反转（教训入库）**：①首轮探针按节点 uuid grep 容器名=空转（容器名=GNS3.<节点名>.<项目uuid> 不含节点 uuid），误判"stop 移除容器"——按名字匹配复测定案 **stop 后容器 Exited(137) 驻留**（SIGKILL 强停），驻留容器由节点/项目 DELETE 清理；②harness `api()` HTTPError 路径把错误响应体包成 `{"message":"<原始JSON>"}` 双包裹不解析 → Phase E 首跑 8 假 FAIL——已改 json.loads 优先。另：错误 message 内嵌服务器源码路径 traceback 帧（dev checkout 签名）、compute 注册名=字面量 `unknow.localhost (controller)`（DB 数据非代码 typo），两者均不入断言锚点。
 - **Phase E 首跑即抓 harness 自身两 bug**（双包裹 + P19-21 第三腿拼成嵌套路由 `/projects/{已删pid}/<uuid>` 得通用 not_found，应为顶层），修正后 standalone E 全绿；`--only` 两模板全流程 AB+C+D+E 集成验证通过。
 - **深度残留审计（用户追问"server 返回完成≠真清理"后升级，E 23→26 断言）**：六落盘面与 API 响应独立核查——projects/ 树 find 字符串级 0 命中、容器 0、docker 匿名卷零增量（docker rm 不带 -v 的盲区）、控制器 DB `~/.config/GNS3/3.1/gns3_controller.db` 内容级 grep 已删 uuid 0 命中（阳性对照活项目命中 1）、全局状态目录 0、延迟 15s 复查仍 0。新增 P24（延迟深挖+DB 内容）/P25（匿名卷增量）/P26（孤儿扫描，原 P23 顺位）；发现顺带修掉 P25/P26 间 out 变量复用 bug。Phase E 26/26 ALL-GREEN。
+- **全量四阶段轮（22:48）抓 P26 第三个 harness bug**：容器名 `GNS3.<节点名>.<项目uuid>` 中**节点名可含点**（模板 "Jupyter 2.7" → 消毒后节点名 `Jupyter2.7-1`，空格删、点保留）——`split(".")[2]` 取到 `7-1` 把自家主项目容器误判孤儿；定案解析规则=**项目 uuid 永远取 `rsplit(".",1)[-1]` 末段**。修复后 standalone E 复跑 26/26。该轮 AB/C/D 31+31+2 全 PASS、服务器侧零真孤儿（容器/项目/目录事后三查）、cleanup 204 静默。
 
 ## 留证项目（GNS3 服务器上）
 

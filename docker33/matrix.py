@@ -530,8 +530,10 @@ def run_e(templates, outdir):
     orphans = []
     for line in outc.splitlines():
         if line.startswith("GNS3."):
-            parts = line.split(".")
-            if len(parts) >= 3 and parts[2] and parts[2] not in live:
+            # container name = GNS3.<nodename>.<project-uuid>; node names may
+            # contain dots (e.g. "Jupyter2.7-1") so the uuid is the LAST segment
+            proj_uuid = line.rsplit(".", 1)[-1]
+            if proj_uuid and proj_uuid not in live:
                 orphans.append("container:" + line)
     if base and os.path.isdir(base):
         for d_ in os.listdir(base):
