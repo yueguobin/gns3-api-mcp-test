@@ -9,6 +9,7 @@
 | 12-09 3.1.0a8 轮 (run-155051 + dcheck×2) | **3.1.0a8 出包口径**（版本串无 dev 后缀；上轮 dev de1fd335b 之后 gns3server 较多更新） | 31 模板口径（StoneWork 已删+cEOS 已不在，总 36→34）：**AB 29 PASS+PGPP FIXED(C)+AAA FIXED(TPL)、C 31 FIXED(E)/FIXED(TPL) 全活全持久、D 门 200/200、零 FAIL-NEW**；dcheck 属主 9/9 原生、Fatal 0/0/0、噪音 0/0/0；**`.gns3_perms` 新增 `# gns3:` 注释行=行为学补证 init.sh 跳过修法** | out/run-20261209-155051、full-run-310a8-*.log、项目 matrix33-dcheck-*（见下） |
 | 12-09 3.1.0a8 全量四阶段轮 (run-224838) | 同上，首次 AB+C+D+**E** 全链（31 模板口径，EXCLUDED 不变） | **AB 31/31、C 31/31、D 2/2 全 PASS；E 25/26——唯一 FAIL=P26 harness 解析 bug**（节点名带点：`Jupyter2.7-1` 的容器名 `GNS3.Jupyter2.7-1.<uuid>` split(".")[2] 取到 `7-1` 误判孤儿；rsplit 取末段修复，standalone 复跑 26/26 ALL-GREEN）；**服务器侧零真孤儿**（容器/项目/目录三查全净）；cleanup 204 静默 | out/run-20261209-224838、full-run-310a8-full-*.log |
 | 12-09 3.1.0a8 全量五阶段轮 (run-230102) | 同上，**D 扩为 D1+D2**：D1 牺牲节点门不变 + **D2 逐模板 plain-restart 扫描**（复用 C 阶段节点，带 AB 参数+历经关开环，每只 stop→start，HTTP 200+容器活，settle 封顶 30s 就绪性归 C） | **AB 31/31、C 31/31、D1 2/2、D2 31/31、E 26/26 全绿零 FAIL**——E2 已修后同会话 plain-restart 对全部 31 模板无幺蛾子；cleanup 204 静默 | out/run-20261209-230102、full-run-310a8-D2-*.log、state_d2.json |
+| 12-09 XRd 单独轮 (run-231859/233611，**挂起待续**) | XRd Control Plane（EXCLUDED 外单独口径）：新增 `xrd_test.py` 17 项 X01–X15（四参数+**XR commit 持久化标的** hostname xrd33+stop/关开/plain-restart 三环+契约+六面残留） | **探针通道未通，不出总账**：XR CLI 自动化四死路全实锤（见下节）；**通道无关项两轮全绿**：X03 四参数 nested 落位、X05 全 ok（含 xr-storage/config+disk1 挂载）、X07 运行态 PUT→409 compute_conflict、X05b extra_hosts 惰性 12-08 复刻、X05c Privileged=true、X05d 零 /hostvol；用户定策**转 netmiko**（telnet 化实证待做） | out/run-20261209-231859-xrd、run-20261209-233611-xrd、full-run-xrd-*.log |
 
 ## musl 轮定案（12-08）
 
@@ -51,6 +52,14 @@
 - **Phase E 首跑即抓 harness 自身两 bug**（双包裹 + P19-21 第三腿拼成嵌套路由 `/projects/{已删pid}/<uuid>` 得通用 not_found，应为顶层），修正后 standalone E 全绿；`--only` 两模板全流程 AB+C+D+E 集成验证通过。
 - **深度残留审计（用户追问"server 返回完成≠真清理"后升级，E 23→26 断言）**：六落盘面与 API 响应独立核查——projects/ 树 find 字符串级 0 命中、容器 0、docker 匿名卷零增量（docker rm 不带 -v 的盲区）、控制器 DB `~/.config/GNS3/3.1/gns3_controller.db` 内容级 grep 已删 uuid 0 命中（阳性对照活项目命中 1）、全局状态目录 0、延迟 15s 复查仍 0。新增 P24（延迟深挖+DB 内容）/P25（匿名卷增量）/P26（孤儿扫描，原 P23 顺位）；发现顺带修掉 P25/P26 间 out 变量复用 bug。Phase E 26/26 ALL-GREEN。
 - **全量四阶段轮（22:48）抓 P26 第三个 harness bug**：容器名 `GNS3.<节点名>.<项目uuid>` 中**节点名可含点**（模板 "Jupyter 2.7" → 消毒后节点名 `Jupyter2.7-1`，空格删、点保留）——`split(".")[2]` 取到 `7-1` 把自家主项目容器误判孤儿；定案解析规则=**项目 uuid 永远取 `rsplit(".",1)[-1]` 末段**。修复后 standalone E 复跑 26/26。该轮 AB/C/D 31+31+2 全 PASS、服务器侧零真孤儿（容器/项目/目录事后三查）、cleanup 204 静默。
+
+## XRd 单独轮挂起定案（12-09 深夜，探针通道问题，未出总账）
+
+- **背景**：用户点名 XRd 单独跑；matrix.py EXCLUDED 排除它，新增 `xrd_test.py` 单独口径（17 检查 X01–X15，复用 matrix.py 成熟件：api 错误信封/merged 合并语义/残留函数）。XR 持久化标的升级：configure `hostname xrd33` commit + show-run 正控——比 advtest marker 更狠，直接压 `/xr-storage` 契约（usage 文档明言 committed config 跨 stop/start 持久）。
+- **XR CLI 自动化四条死路（全部实测，知识入库）**：①GNS3 console（docker_exec）：login 在 Password: 前 flush 预输入（12-08）；②`xr_cli.sh -c` 一次性参数：漏到 bash 执行（12-08）；③`docker exec -i` 纯管道喂 stdin：`tty-infra` 拒绝——XR CLI 强制 TTY（12-09）；④pty 桥接但 login 前预灌输入：同样被 flush（12-09 pty 首测，Username: 差一拍）。pty 半通实况：`User Access Verification` ~30s 出现（xr_cli.sh 会话初始化 ~30s），admin 发入后 Password 不出、无回显=输入未被消费。
+- **通道无关项两轮复验全绿**（通道坏了不冤枉节点）：X01/X02 建项目建节点契约、X03 四参数 nested PUT 落位（模板基线 firstboot.cfg+xr-storage 卷+24 网卡 env 未顶掉）、X05 四参数容器内+宿主侧全 ok（marker/advfile33.txt/env/xr-storage 两卷挂载）、X05b extra_hosts 惰性=12-08 同款（env 携带、/etc/hosts 无条目、HostConfig=null）、X05c 容器 Privileged=true（模板字段 null=appliance/服务端侧补，复确认）、X05d `.gns3_perms` 零 /hostvol、X07 运行态 extra_configs PUT→409 compute_conflict、X08 stop→容器驻留 exited。
+- **用户定策=转 netmiko（下轮入口）**：server device 工具链（netmiko/nornir）**要求 `console_type=telnet`**——源码 `agent/gns3_copilot/utils/get_gns3_device_port.py:122` 明拒 docker_exec（"Netmiko device tools require console_type 'telnet'"）；当前模板 console_type=docker_exec（GNS3_CONSOLE_CMD/GNS3_CONSOLE_RESIZE 仅被 docker_exec 路径消费，`compute/docker/vendor_docker_vm.py:515`）。**旧模板时代 netmiko cisco_xr_telnet 全流程可用**（device_config_send/device_show_run 自动登录 admin/cisco，见记忆 xrd-node-device-config）。下轮步骤：stop→PUT console_type=telnet（容器重建）→start→raw telnet 看 banner→netmiko 登录跑通后回填 xrd_test.py 的 xr_cli()。/xr-storage 持久化 ⇒ 换 console_type 不丢已 commit 配置；首启种子 admin/cisco 仅 storage 空时生效。
+- **netmiko 直连要点**（读 server 源码定案）：host=console_host（0.0.0.0 时取 controller）、port=node console_port、device_type=cisco_xr_telnet、netmiko_device_type 来自模板字段（非 tags）。
 
 ## 留证项目（GNS3 服务器上）
 

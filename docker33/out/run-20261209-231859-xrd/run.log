@@ -1,0 +1,14 @@
+server: 3.1.0a8 (http 200)
+template: XRd Control Plane = 3fb7ce69-f15f-4509-a4b0-17792dbf246d
+[X ] PASS  X01  POST /projects -> 201 opened
+[X ] PASS  X02  create node -> 201 status=stopped
+[X ] PASS  X03  四参数 PUT 落位 (nested)
+[X ] FAIL  X04  首启 XR ready (543s, )  got: timeout
+[X ] PASS  X05  四参数容器内+宿主侧核查 {'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok', 'ev_host': 'ok', 'cfg_host': 'ok', 'xr_storage_mounts': ['/xr-storage/config', '/xr-storage/disk1']}
+[X ] OBS   X05b  extra_hosts: env=127.0.1.1	advhost33.local /etc/hosts=NO-ENTRY HostConfig=null  got: 
+[X ] OBS   X05c  容器 Privileged=true（模板字段 null=appliance/服务端侧补）  got: 
+[X ] OBS   X05d  .gns3_perms /hostvol 前缀扫描: 零命中  got: 
+[X ] FAIL  X06  XR configure/commit/show-run 定案 hostname=xrd33  got: commit_out=opriate ioctl for device
+
+ Exec: login_open failed: 'tty-infra' detected the 'informational' condition 'Couldn't retrieve the terminal's name, transient status if sessio
+[X ] PASS  X07  运行态 extra_configs PUT -> 409 compute_conflict
