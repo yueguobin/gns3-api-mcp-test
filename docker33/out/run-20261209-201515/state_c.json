@@ -1,0 +1,45 @@
+{
+ "project_id": "48e154ba-2dc0-4e36-a1cf-adb6ec97221d",
+ "results_c": [
+  {
+   "template": "Alpine Linux",
+   "node_id": "279496a7-4352-4617-8bde-ae9f3f2f7fb5",
+   "node_name": "AlpineLinux-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.AlpineLinux-1.48e154ba-2dc0-4e36-a1cf-adb6ec97221d",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "PASS"
+  },
+  {
+   "template": "haproxy",
+   "node_id": "3513f694-b1f7-4af9-9c1e-f34929a17522",
+   "node_name": "haproxy-1",
+   "phase": "C",
+   "start_http": 200,
+   "container": "GNS3.haproxy-1.48e154ba-2dc0-4e36-a1cf-adb6ec97221d",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "persist_checks": {
+    "persist_marker": "ok",
+    "persist_config": "ok",
+    "persist_env": "ok"
+   },
+   "verdict": "PASS"
+  }
+ ]
+}

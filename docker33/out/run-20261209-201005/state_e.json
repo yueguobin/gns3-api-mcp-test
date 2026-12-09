@@ -1,0 +1,119 @@
+{
+ "project_id": "37c39063-627c-48eb-b2ff-cbef8b8deae7",
+ "checks": [
+  {
+   "ref": "P01",
+   "check": "POST /projects -> 201 opened+project_id",
+   "ok": true,
+   "got": "201 {'name': 'matrix33-e-201005', 'project_id': '37c39063-627c-48eb-b2ff-cbef8b8deae7', 'path': '/home/yueguobin/GNS3/projects/37c3906"
+  },
+  {
+   "ref": "P02",
+   "check": "POST /projects w/o name -> 422 validation_error+details.errors",
+   "ok": false,
+   "got": "422 {'message': '{\"message\":\"1 validation error:\\\\n  {\\'type\\': \\'missing\\', \\'loc\\': (\\'body\\', \\'name\\'), \\'msg\\': \\'Field required\\', \\'input"
+  },
+  {
+   "ref": "P04",
+   "check": "POST templates/{tid} -> 201 status=stopped",
+   "ok": true,
+   "got": "201 {'compute_id': 'local', 'name': 'AlpineLinux-1', 'node_type': 'docker', 'node_id': 'ccf20e8f-fdfb-4fc9-80b5-20707d746654', 'console': 5000, "
+  },
+  {
+   "ref": "P05",
+   "check": "bad template id -> 404 not_found",
+   "ok": false,
+   "got": "404 {'message': '{\"message\":\"Template \\'00000000-0000-0000-0000-000000000000\\' not found\",\"code\":\"not_found\"}'}"
+  },
+  {
+   "ref": "P06",
+   "check": "extra_configs w/o target -> 422 unprocessable_content",
+   "ok": false,
+   "got": "422 {'message': '{\"message\":\"HTTP error 422 received from compute \\'unknow.localhost (controller)\\' for request PUT /projects/37c39063-627c-48eb"
+  },
+  {
+   "ref": "P07",
+   "check": "unknown property silently dropped, valid one kept",
+   "ok": true,
+   "got": "200 {'builtin': False, 'created_at': '2026-11-18T06:33:17', 'updated_at': '2026-11-18T06:33:17', 'image': 'alpine:latest', 'adapters': 1, 'conso"
+  },
+  {
+   "ref": "P08",
+   "check": "start -> 200 started",
+   "ok": true,
+   "got": "200 {'compute_id': 'local', 'name': 'AlpineLinux-1', 'node_type': 'docker', 'node_id': 'ccf20e8f-fdfb-4fc9-80b5-20707d746654', 'console': 5000, "
+  },
+  {
+   "ref": "P08b",
+   "check": "container exists + projects base derivable",
+   "ok": true,
+   "got": "c=GNS3.AlpineLinux-1.37c39063-627c-48eb-b2ff-cbef8b8deae7 base=/home/yueguobin/GNS3/projects"
+  },
+  {
+   "ref": "P09",
+   "check": "running extra_configs PUT -> 409 compute_conflict",
+   "ok": false,
+   "got": "409 {'message': '{\"message\":\"\\\\\"AlpineLinux-1\\\\\" must be stopped to change extra_configs: the container is recreated and changes made inside it are lost\",\"code\":\"co"
+  },
+  {
+   "ref": "P10",
+   "check": "stop -> 200 stopped; docker container removed",
+   "ok": false,
+   "got": "200 stopped gone=False"
+  },
+  {
+   "ref": "P11",
+   "check": "DELETE stopped node -> 204 empty; container+project-files residue zero",
+   "ok": false,
+   "got": "204 body=None dir=False"
+  },
+  {
+   "ref": "P12-14",
+   "check": "GET/DELETE/start deleted node -> 404 node_not_found",
+   "ok": false,
+   "got": "GET:404/None DELETE:404/None POST/start:404/None"
+  },
+  {
+   "ref": "P15",
+   "check": "DELETE running node -> 204; residue zero",
+   "ok": true,
+   "got": "204 body=None dir=False"
+  },
+  {
+   "ref": "P16",
+   "check": "close -> 204 empty",
+   "ok": true,
+   "got": "204 None"
+  },
+  {
+   "ref": "P17",
+   "check": "open -> 200",
+   "ok": true,
+   "got": "200"
+  },
+  {
+   "ref": "P18",
+   "check": "DELETE project -> 204 empty",
+   "ok": true,
+   "got": "204 None"
+  },
+  {
+   "ref": "P19-21",
+   "check": "GET/DELETE deleted + DELETE nonexistent project -> 404 project_not_found",
+   "ok": false,
+   "got": "GET:404/None DELETE:404/None DELETE/9999999:404/None"
+  },
+  {
+   "ref": "P22",
+   "check": "project dir removed + containers zero",
+   "ok": true,
+   "got": "dir=False containers=[]"
+  },
+  {
+   "ref": "P23",
+   "check": "server-wide orphan scan clean",
+   "ok": true,
+   "got": ""
+  }
+ ]
+}

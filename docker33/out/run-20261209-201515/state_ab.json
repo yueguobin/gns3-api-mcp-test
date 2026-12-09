@@ -1,0 +1,57 @@
+{
+ "project_id": "48e154ba-2dc0-4e36-a1cf-adb6ec97221d",
+ "results": [
+  {
+   "template": "Alpine Linux",
+   "phase": "AB",
+   "node_id": "279496a7-4352-4617-8bde-ae9f3f2f7fb5",
+   "node_name": "AlpineLinux-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.AlpineLinux-1.48e154ba-2dc0-4e36-a1cf-adb6ec97221d",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {},
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  },
+  {
+   "template": "haproxy",
+   "phase": "AB",
+   "node_id": "3513f694-b1f7-4af9-9c1e-f34929a17522",
+   "node_name": "haproxy-1",
+   "put_style": "nested",
+   "params_landed": true,
+   "start_http": 200,
+   "container": "GNS3.haproxy-1.48e154ba-2dc0-4e36-a1cf-adb6ec97221d",
+   "alive": true,
+   "state": {
+    "status": "running",
+    "exit": "0",
+    "running": true
+   },
+   "param_checks": {
+    "env": "ok",
+    "extra_hosts": "ok",
+    "extra_configs": "ok",
+    "extra_volumes": "ok"
+   },
+   "service_probes": {
+    "haproxy process": "ok"
+   },
+   "perms_hostvol": [],
+   "verdict": "PASS"
+  }
+ ]
+}

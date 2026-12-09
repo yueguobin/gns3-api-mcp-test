@@ -112,7 +112,12 @@ def api(method, path, body=None):
             raw = e.read().decode(errors="replace")
             if e.code == 401 and attempt == 1:
                 _login(); continue
-            return e.code, {"message": raw}
+            # error bodies are structured JSON ({message, code, details}) — parse
+            # them; only fall back to the envelope if the body is not JSON
+            try:
+                return e.code, json.loads(raw)
+            except (ValueError, TypeError):
+                return e.code, {"message": raw}
         except Exception as e:
             if attempt == 1:
                 time.sleep(2); continue
@@ -355,10 +360,165 @@ def run_c(node, pid, outdir):
         rec["verdict"] = "FAIL"; rec["fail_reason"] = f"harness: {repr(e)[:150]}"
         return rec
 
+# ------------------------------------------------ Phase E: lifecycle contracts
+# Reference baseline: docker33/API_CONTRACTS.md (probes P01-P22, 12-09, 3.1.0a8).
+# Assertions lock status code + body "code" field shape, never full message text
+# (message embeds server source paths / compute names = environment artifacts).
+# Plus residue verification (container / project-files dir / projects dir) and a
+# server-wide orphan scan at the end.
+
+def _projects_base(c):
+    """Derive the server projects dir from a container mount source."""
+    for m in mounts(c):
+        src = m.get("Source", "")
+        if "/project-files/" in src and "/projects/" in src:
+            return src.split("/projects/", 1)[0] + "/projects"
+    return None
+
+def run_e(templates, outdir):
+    checks = []
+    def chk(ref, desc, ok, got=""):
+        checks.append({"ref": ref, "check": desc, "ok": bool(ok), "got": str(got)[:200]})
+        print(f"[E ] {'PASS' if ok else 'FAIL'}  {ref}  {desc}" + ("" if ok else f"  got: {str(got)[:150]}"))
+
+    st, tl = api("GET", "/templates")
+    by_name = {t["name"]: t for t in tl}
+    tpl = by_name.get("Alpine Linux") or templates[0]
+    tid = tpl["template_id"]
+
+    st, proj = api("POST", "/projects", {"name": f"matrix33-e-{time.strftime('%H%M%S')}", "auto_close": False})
+    chk("P01", "POST /projects -> 201 opened+project_id",
+        st == 201 and bool(proj.get("project_id")) and proj.get("status") == "opened", f"{st} {str(proj)[:130]}")
+    pid = proj["project_id"]
+
+    st, body = api("POST", "/projects", {"auto_close": False})
+    chk("P02", "POST /projects w/o name -> 422 validation_error+details.errors",
+        st == 422 and body.get("code") == "validation_error" and "errors" in str(body.get("details")), f"{st} {str(body)[:140]}")
+
+    st, node = api("POST", f"/projects/{pid}/templates/{tid}", {"x": 0, "y": 0})
+    nid = node.get("node_id") if isinstance(node, dict) else None
+    chk("P04", "POST templates/{tid} -> 201 status=stopped",
+        st == 201 and bool(nid) and node.get("status") == "stopped", f"{st} {str(node)[:140]}")
+
+    st, body = api("POST", f"/projects/{pid}/templates/00000000-0000-0000-0000-000000000000", {"x": 0, "y": 0})
+    chk("P05", "bad template id -> 404 not_found",
+        st == 404 and body.get("code") == "not_found" and "not found" in str(body.get("message")), f"{st} {str(body)[:140]}")
+
+    st, body = api("PUT", f"/projects/{pid}/nodes/{nid}", {"properties": {"extra_configs": [{"content": "no-target"}]}})
+    chk("P06", "extra_configs w/o target -> 422 unprocessable_content",
+        st == 422 and body.get("code") == "unprocessable_content", f"{st} {str(body)[:140]}")
+
+    st, body = api("PUT", f"/projects/{pid}/nodes/{nid}", {"properties": {"bogus_prop_e": 1, "environment": "EPROBE=1"}})
+    props = body.get("properties", {}) if isinstance(body, dict) else {}
+    chk("P07", "unknown property silently dropped, valid one kept",
+        st == 200 and "bogus_prop_e" not in props and props.get("environment") == "EPROBE=1", f"{st} {str(props)[:140]}")
+
+    st, body = api("POST", f"/projects/{pid}/nodes/{nid}/start")
+    chk("P08", "start -> 200 started", st == 200 and body.get("status") == "started", f"{st} {str(body)[:140]}")
+    time.sleep(6)
+    c = container_of(node.get("name"), pid)
+    base = _projects_base(c) if c else None
+    chk("P08b", "container exists + projects base derivable", bool(c) and bool(base), f"c={c} base={base}")
+
+    st, body = api("PUT", f"/projects/{pid}/nodes/{nid}", {"properties": {"extra_configs": [{"target": "/etc/e9.txt", "content": "x"}]}})
+    chk("P09", "running extra_configs PUT -> 409 compute_conflict",
+        st == 409 and body.get("code") == "compute_conflict" and "must be stopped" in str(body.get("message")), f"{st} {str(body)[:160]}")
+
+    st, body = api("POST", f"/projects/{pid}/nodes/{nid}/stop")
+    stopped_state = None
+    for _ in range(10):          # stop is async — poll for exited state
+        s = inspect_state(c)
+        if s and s["status"] == "exited":
+            stopped_state = s
+            break
+        time.sleep(3)
+    chk("P10", "stop -> 200 stopped; container REMAINS exited (not removed)",
+        st == 200 and body.get("status") == "stopped" and stopped_state is not None,
+        f"{st} {body.get('status') if isinstance(body, dict) else body} state={stopped_state}")
+
+    st, body = api("DELETE", f"/projects/{pid}/nodes/{nid}")
+    removed = False
+    for _ in range(10):          # node delete removes the leftover container — poll
+        if inspect_state(c) is None:
+            removed = True
+            break
+        time.sleep(3)
+    d = f"{base}/{pid}/project-files/docker/{nid}" if base else "?"
+    chk("P11", "DELETE stopped node -> 204 empty; container removed + dir removed",
+        st == 204 and not body and removed and not os.path.isdir(d),
+        f"{st} body={str(body)[:60]} removed={removed} dir={os.path.isdir(d)}")
+
+    ok = True; got = []
+    for meth, suffix in (("GET", ""), ("DELETE", ""), ("POST", "/start")):
+        st, body = api(meth, f"/projects/{pid}/nodes/{nid}" + suffix)
+        ok = ok and st == 404 and body.get("code") == "node_not_found"
+        got.append(f"{meth}{suffix}:{st}/{body.get('code')}")
+    chk("P12-14", "GET/DELETE/start deleted node -> 404 node_not_found", ok, " ".join(got))
+
+    st, node2 = api("POST", f"/projects/{pid}/templates/{tid}", {"x": 0, "y": 0})
+    nid2, name2 = node2["node_id"], node2["name"]
+    api("POST", f"/projects/{pid}/nodes/{nid2}/start"); time.sleep(6)
+    c2 = container_of(name2, pid)
+    st, body = api("DELETE", f"/projects/{pid}/nodes/{nid2}")
+    gone2 = False
+    for _ in range(10):
+        if c2 is None or inspect_state(c2) is None:
+            gone2 = True
+            break
+        time.sleep(3)
+    d2 = f"{base}/{pid}/project-files/docker/{nid2}" if base else "?"
+    chk("P15", "DELETE running node -> 204; residue zero",
+        st == 204 and not body and gone2 and not os.path.isdir(d2),
+        f"{st} body={str(body)[:60]} dir={os.path.isdir(d2)}")
+
+    st, body = api("POST", f"/projects/{pid}/close")
+    chk("P16", "close -> 204 empty", st == 204 and not body, f"{st} {str(body)[:80]}")
+    st, _ = api("POST", f"/projects/{pid}/open")
+    chk("P17", "open -> 200", st == 200, st)
+
+    st, body = api("DELETE", f"/projects/{pid}")
+    time.sleep(2)
+    chk("P18", "DELETE project -> 204 empty", st == 204 and not body, f"{st} {str(body)[:80]}")
+
+    ok = True; got = []
+    for meth, path in (("GET", f"/projects/{pid}"), ("DELETE", f"/projects/{pid}"),
+                       ("DELETE", "/projects/99999999-9999-9999-9999-999999999999")):
+        st, body = api(meth, path)
+        ok = ok and st == 404 and body.get("code") == "project_not_found"
+        got.append(f"{meth}:{st}/{body.get('code')}")
+    chk("P19-21", "GET/DELETE deleted + DELETE nonexistent project -> 404 project_not_found", ok, " ".join(got))
+
+    rc, out = sh(["docker", "ps", "-a", "--format", "{{.Names}}"])
+    pid_containers = [l for l in out.splitlines() if pid in l]
+    chk("P22", "project dir removed + containers zero",
+        (not base or not os.path.isdir(f"{base}/{pid}")) and not pid_containers,
+        f"dir={os.path.isdir(f'{base}/{pid}') if base else '?'} containers={pid_containers}")
+
+    live = set()
+    st, pl = api("GET", "/projects")
+    for p_ in pl or []:
+        live.add(p_["project_id"])
+    orphans = []
+    for line in out.splitlines():
+        if line.startswith("GNS3."):
+            parts = line.split(".")
+            if len(parts) >= 3 and parts[2] and parts[2] not in live:
+                orphans.append("container:" + line)
+    if base and os.path.isdir(base):
+        for d_ in os.listdir(base):
+            if d_ not in live:
+                orphans.append("dir:" + d_)
+    chk("P23", "server-wide orphan scan clean", not orphans, "; ".join(orphans[:5]))
+
+    json.dump({"project_id": pid, "checks": checks}, open(f"{outdir}/state_e.json", "w"), indent=1)
+    bad = [c_["ref"] for c_ in checks if not c_["ok"]]
+    print(f"[E] phase E verdict: {'ALL-GREEN (23 checks)' if not bad else f'{len(bad)} FAIL -> {bad}'}")
+    return not bad
+
 # ----------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--phase", default="all", choices=["all", "AB", "C", "D"])
+    ap.add_argument("--phase", default="all", choices=["all", "AB", "C", "D", "E"])
     ap.add_argument("--only", default=None, help="comma-separated template names")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--keep", action="store_true", help="keep project and nodes after run")
@@ -463,6 +623,9 @@ def main():
             print(f"[D ] {tpl['name']} ({'params' if with_params else 'pure'}): plain-restart {st2} -> {verdict}")
         for nid in sacrificial:
             api("DELETE", f"/projects/{pid}/nodes/{nid}")
+
+    if args.phase in ("all", "E") and templates:
+        run_e(templates, outdir)
 
     if not args.keep and args.phase == "all":
         st, nodes_now = api("GET", f"/projects/{pid}/nodes")

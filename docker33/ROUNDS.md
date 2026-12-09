@@ -44,6 +44,9 @@
 - **harness 变更**：新增 `dcheck.py` 固化三活体证据流（OWN 表按 mount destination 精确匹配；注释行计入正常、仅 noise>0 才判缺陷）。
 - **harness 简化（12-09 晚，用户决定）**：**FIXED/FAIL-KNOWN 基线标记机制退役**——缺陷 C/D/E/E2/TPL 周期已全修全验，verdict 改二元 PASS/FAIL+fail_reason；删 BASELINE 字典+classify/defect_tag/expected_tag 三函数，REGISTRY 删 StoneWork 条目、AAA 摘 expect_fail，Phase D 门输出纯 PASS/FAIL(HTTP…)。三模板冒烟（Alpine/haproxy/FRRDocker）AB/C/D 全过。历史标签语义保留在本文件历轮记录中。
 - **清理测试补课（用户审计三点：清理测试/目录核查/响应体检查，均成立）**：①受控清理测试——带运行 Alpine 节点的项目直接 DELETE：**204+空响应体**（服务器静默成功，无警告消息通道）、容器/目录/项目列表三查全净；②事后核查历史两笔删除（2bb21b44 带运行态强删、c6557f2b 停后删）目录均已被服务器摘除；③matrix.py cleanup 改为打印非空响应体+非 204 告警。注意本部署 server stdout=/dev/pts/5 不落盘，历史日志无法回查，响应体是唯一消息通道。清理总账：证据项目 c6557f2b 已删、14 个孤儿容器（2 周~2 月旧项目）清零、孤儿 project-files 目录 bb08f2d2(50M)+e372c16e 删除（**e372 残 584K 容器属主文件需 sudo**）、GNS3.* 容器 0。历史 dcheck 项目（b1b0/de1f）作者重部署时已清——服务器侧证据清零，历史以 out/ 产物+本文件为准。
+- **Phase E 新增（12-09 晚，用户点名补全生命周期：增删改查/错误告警消息/删除后残留）**：先 21 探针（P01–P21）curl 逐接口抓状态码+完整响应体定型"正确长什么样"→ `API_CONTRACTS.md` 契约基线 → matrix.py 新增 `--phase E` 23 项断言（正向生命周期 201/204 空体、负路径 404 code 体系 node_not_found/project_not_found/not_found、422 validation_error/unprocessable_content、409 compute_conflict、未知属性 200 静默丢弃、残留三查、全服孤儿扫描）。**E 全绿 23/23**。
+- **契约定型中的两个反转（教训入库）**：①首轮探针按节点 uuid grep 容器名=空转（容器名=GNS3.<节点名>.<项目uuid> 不含节点 uuid），误判"stop 移除容器"——按名字匹配复测定案 **stop 后容器 Exited(137) 驻留**（SIGKILL 强停），驻留容器由节点/项目 DELETE 清理；②harness `api()` HTTPError 路径把错误响应体包成 `{"message":"<原始JSON>"}` 双包裹不解析 → Phase E 首跑 8 假 FAIL——已改 json.loads 优先。另：错误 message 内嵌服务器源码路径 traceback 帧（dev checkout 签名）、compute 注册名=字面量 `unknow.localhost (controller)`（DB 数据非代码 typo），两者均不入断言锚点。
+- **Phase E 首跑即抓 harness 自身两 bug**（双包裹 + P19-21 第三腿拼成嵌套路由 `/projects/{已删pid}/<uuid>` 得通用 not_found，应为顶层），修正后 standalone E 全绿；`--only` 两模板全流程 AB+C+D+E 集成验证通过。
 
 ## 留证项目（GNS3 服务器上）
 
