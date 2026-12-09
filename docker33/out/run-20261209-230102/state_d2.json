@@ -1,0 +1,221 @@
+{
+ "results_d2": [
+  {
+   "template": "AAA",
+   "node_id": "ed66831e-e14a-4709-b921-a2943c57e09c",
+   "node_name": "AAA-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Alpine Linux",
+   "node_id": "ea7209e6-fb26-42db-98da-bbd2437a4f33",
+   "node_name": "AlpineLinux-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Chromium",
+   "node_id": "2e8fc48a-656c-4d3b-95c0-ab815bcfc259",
+   "node_name": "Chromium-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Cisco IOL-L2",
+   "node_id": "91a4bd67-1064-47b5-9701-349a4252f3d7",
+   "node_name": "CiscoIOL-L2-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Cisco IOL-XE",
+   "node_id": "60a51231-85ef-4660-8aac-c7e2a5de442a",
+   "node_name": "CiscoIOL-XE-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Cisco PyATS",
+   "node_id": "48940df7-e22b-47fb-abb2-bea7789274c6",
+   "node_name": "CiscoPyATS-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "DNS",
+   "node_id": "6e84fba9-31a1-44fe-9290-ca284d2f7e09",
+   "node_name": "DNS-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "FRRDocker",
+   "node_id": "f4d1631d-42b2-44fa-85fb-dfe7ac294886",
+   "node_name": "FRRDocker-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "FRRDockerLite",
+   "node_id": "e0fecd5b-fd02-4ac4-9bc4-16f392d39ecf",
+   "node_name": "FRRDockerLite-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "GNS3 Web UI",
+   "node_id": "267b4575-0be2-4ea0-b4c0-f8acb4a45663",
+   "node_name": "GNS3WebUI-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Jupyter",
+   "node_id": "cd25578a-556c-44d7-a0e6-e48b35f88166",
+   "node_name": "Jupyter-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Jupyter 2.7",
+   "node_id": "0e593bf2-0c1c-43bc-925a-09dfc0ba28c6",
+   "node_name": "Jupyter2.7-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Kali Linux CLI",
+   "node_id": "ab0a8c7f-53d7-4aa0-b081-fdf24450ccfe",
+   "node_name": "KaliLinuxCLI-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "MikroTik WinBox 2026",
+   "node_id": "8b2ee8d9-930b-4fff-8c6b-bce8e1219aa2",
+   "node_name": "MikroTikWinBox2026-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Mikrotik WinBox",
+   "node_id": "51488432-acfb-4e8e-a6f0-11de1d8e5397",
+   "node_name": "MikrotikWinBox-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Network Automation",
+   "node_id": "f797370a-4d2f-4b75-8b52-66e701c08618",
+   "node_name": "NetworkAutomation-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Onos",
+   "node_id": "19d9fe93-50fe-44dc-a519-6326d3b776c1",
+   "node_name": "Onos-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Open vSwitch",
+   "node_id": "31a250a7-80ed-433e-bd4f-395afb925b01",
+   "node_name": "OpenvSwitch-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Open vSwitch management",
+   "node_id": "0752dea3-758c-4ce6-8cfb-73ca7d443caf",
+   "node_name": "OpenvSwitchmanagement-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Open vSwitch with SNMP",
+   "node_id": "04e343ba-c49d-468c-bf28-3428877fd754",
+   "node_name": "OpenvSwitchwithSNMP-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "OpenLDAP",
+   "node_id": "fd02314b-1571-4053-a101-629ed9b087f4",
+   "node_name": "OpenLDAP-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Ostinato Wireshark",
+   "node_id": "2735d23e-1f59-45de-bad8-d75afe3b9d8f",
+   "node_name": "OstinatoWireshark-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Python-Go-Perl-PHP",
+   "node_id": "49b21668-0c71-439b-a186-5c60f29573dc",
+   "node_name": "Python-Go-Perl-PHP-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Toolbox",
+   "node_id": "e89246a5-94bc-43ec-9093-6f7e4aa56d6e",
+   "node_name": "Toolbox-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "Ubuntu Docker Guest",
+   "node_id": "1ee3c9c0-0537-4ee5-b7dd-5661aedcafa1",
+   "node_name": "UbuntuDockerGuest-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "WordPress",
+   "node_id": "cd2b442d-f4b4-40bd-a524-6fad81a14815",
+   "node_name": "WordPress-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "endhost",
+   "node_id": "7b001e19-cedd-4efc-a5dc-743c07341716",
+   "node_name": "endhost-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "haproxy",
+   "node_id": "e7788eed-aa10-40a1-b69d-eaee96bce942",
+   "node_name": "haproxy-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "ipterm",
+   "node_id": "836d5232-a089-4aa1-b196-cb6a2b2a863c",
+   "node_name": "ipterm-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "mcjoin",
+   "node_id": "3b72cfc0-3ff6-4402-9189-6681a99642af",
+   "node_name": "mcjoin-1",
+   "alive": true,
+   "verdict": "PASS"
+  },
+  {
+   "template": "webterm",
+   "node_id": "dc0664dd-719f-4907-a026-885372500ff0",
+   "node_name": "webterm-1",
+   "alive": true,
+   "verdict": "PASS"
+  }
+ ]
+}

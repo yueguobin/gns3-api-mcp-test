@@ -1,0 +1,126 @@
+server: 3.1.0a8 (http 200)
+roster: 31 docker templates (excluded: ['NFS-ImageServer', 'SRLinux', 'XRd Control Plane', 'cEOS'])
+project matrix33-230102 = 04f4b988-ba04-4cd9-995f-8a7255c60b8f
+[AB] Alpine Linux                 PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[AB] Cisco IOL-L2                 PASS params=True checks={'env': 'fail(MISSING\nsh: line 0: printenv: not found)', 'extra_hosts': 'fail(MISSING\nsh: line 0: grep: not found)', 'extra_configs': 'fail(MISSING)', 'extra_volumes': 'ok(host-side)'} probes= 
+[AB] Chromium                     PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[AB] AAA                          PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'freeradius process': 'ok'} 
+[AB] Cisco IOL-XE                 PASS params=True checks={'env': 'fail(MISSING\nsh: line 0: printenv: not found)', 'extra_hosts': 'fail(MISSING\nsh: line 0: grep: not found)', 'extra_configs': 'fail(MISSING)', 'extra_volumes': 'ok(host-side)'} probes= 
+[AB] Cisco PyATS                  PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[AB] DNS                          PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'dns daemon': 'ok'} 
+[AB] FRRDocker                    PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'vtysh show version': 'ok'} 
+[AB] GNS3 Web UI                  PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'nginx': 'ok'} 
+[AB] FRRDockerLite                PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'vtysh show version': 'ok'} 
+[AB] Jupyter                      PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'jupyter': 'ok'} 
+[AB] Jupyter 2.7                  PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'jupyter': 'ok'} 
+[AB] Kali Linux CLI               PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[AB] MikroTik WinBox 2026         PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[AB] Mikrotik WinBox              PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[AB] Onos                         PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'java': 'ok'} 
+[AB] Open vSwitch                 PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'ovsdb-server': 'ok'} 
+[AB] Open vSwitch with SNMP       PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'ovsdb-server': 'ok'} 
+[AB] Open vSwitch management      PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'ovsdb-server': 'ok'} 
+[AB] Ostinato Wireshark           PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[AB] Python-Go-Perl-PHP           PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'language runtimes': 'ok'} 
+[AB] OpenLDAP                     PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'slapd process': 'ok'} 
+[AB] Network Automation           PASS params=True checks={'env': 'ok', 'extra_hosts': 'fail(MISSING)', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'py/nautobot': 'ok'} 
+[AB] WordPress                    PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'web stack': 'ok'} 
+[AB] Ubuntu Docker Guest          PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[AB] Toolbox                      PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[AB] haproxy                      PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'haproxy process': 'ok'} 
+[AB] ipterm                       PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[AB] endhost                      PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'sshd listening :22': 'ok'} 
+[AB] mcjoin                       PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes={'mcjoin process': 'ok'} 
+[AB] webterm                      PASS params=True checks={'env': 'ok', 'extra_hosts': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'} probes= 
+[C] all stopped
+[C] project closed (status=closed)
+[C] project reopened (status=opened)
+[C ] AAA                          PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Alpine Linux                 PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Chromium                     PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Cisco IOL-L2                 PASS alive=True  {'persist_marker': 'ok(host-side)', 'persist_config': 'ok(host-side)', 'persist_env': 'ok(host-side)'}
+[C ] Cisco PyATS                  PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] DNS                          PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Cisco IOL-XE                 PASS alive=True  {'persist_marker': 'ok(host-side)', 'persist_config': 'ok(host-side)', 'persist_env': 'ok(host-side)'}
+[C ] FRRDocker                    PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] GNS3 Web UI                  PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Jupyter                      PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Jupyter 2.7                  PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] FRRDockerLite                PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Kali Linux CLI               PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] MikroTik WinBox 2026         PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Mikrotik WinBox              PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Network Automation           PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Onos                         PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Open vSwitch with SNMP       PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Open vSwitch                 PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Open vSwitch management      PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] OpenLDAP                     PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Ostinato Wireshark           PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Python-Go-Perl-PHP           PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Toolbox                      PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] Ubuntu Docker Guest          PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] WordPress                    PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] endhost                      PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] haproxy                      PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] ipterm                       PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] mcjoin                       PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[C ] webterm                      PASS alive=True  {'persist_marker': 'ok', 'persist_config': 'ok', 'persist_env': 'ok'}
+[D ] Alpine Linux (params): plain-restart 200 -> PASS
+[D ] webterm (pure): plain-restart 200 -> PASS
+[D2] per-template plain-restart sweep (31 nodes, workers=4)
+[D2] Alpine Linux                 PASS alive=True 
+[D2] Chromium                     PASS alive=True 
+[D2] AAA                          PASS alive=True 
+[D2] Cisco IOL-L2                 PASS alive=True 
+[D2] Cisco IOL-XE                 PASS alive=True 
+[D2] Cisco PyATS                  PASS alive=True 
+[D2] DNS                          PASS alive=True 
+[D2] FRRDocker                    PASS alive=True 
+[D2] Jupyter                      PASS alive=True 
+[D2] GNS3 Web UI                  PASS alive=True 
+[D2] FRRDockerLite                PASS alive=True 
+[D2] Jupyter 2.7                  PASS alive=True 
+[D2] Kali Linux CLI               PASS alive=True 
+[D2] MikroTik WinBox 2026         PASS alive=True 
+[D2] Mikrotik WinBox              PASS alive=True 
+[D2] Network Automation           PASS alive=True 
+[D2] Onos                         PASS alive=True 
+[D2] Open vSwitch                 PASS alive=True 
+[D2] Open vSwitch with SNMP       PASS alive=True 
+[D2] Open vSwitch management      PASS alive=True 
+[D2] Ostinato Wireshark           PASS alive=True 
+[D2] Python-Go-Perl-PHP           PASS alive=True 
+[D2] Toolbox                      PASS alive=True 
+[D2] Ubuntu Docker Guest          PASS alive=True 
+[D2] WordPress                    PASS alive=True 
+[D2] endhost                      PASS alive=True 
+[D2] haproxy                      PASS alive=True 
+[D2] ipterm                       PASS alive=True 
+[D2] mcjoin                       PASS alive=True 
+[D2] OpenLDAP                     PASS alive=True 
+[D2] webterm                      PASS alive=True 
+[E ] PASS  P01  POST /projects -> 201 opened+project_id
+[E ] PASS  P02  POST /projects w/o name -> 422 validation_error+details.errors
+[E ] PASS  P04  POST templates/{tid} -> 201 status=stopped
+[E ] PASS  P05  bad template id -> 404 not_found
+[E ] PASS  P06  extra_configs w/o target -> 422 unprocessable_content
+[E ] PASS  P07  unknown property silently dropped, valid one kept
+[E ] PASS  P08  start -> 200 started
+[E ] PASS  P08b  container exists + projects base derivable
+[E ] PASS  P09  running extra_configs PUT -> 409 compute_conflict
+[E ] PASS  P10  stop -> 200 stopped; container REMAINS exited (not removed)
+[E ] PASS  P11  DELETE stopped node -> 204 empty; container removed + dir removed
+[E ] PASS  P12-14  GET/DELETE/start deleted node -> 404 node_not_found
+[E ] PASS  P15  DELETE running node -> 204; residue zero
+[E ] PASS  P16  close -> 204 empty
+[E ] PASS  P17  open -> 200
+[E ] PASS  P18  DELETE project -> 204 empty
+[E ] PASS  P19-21  GET/DELETE deleted + DELETE nonexistent project -> 404 project_not_found
+[E ] PASS  P22  project dir removed + containers zero
+[E ] PASS  P24  delayed deep residue: projects tree 0 hits + controller DB 0 rows
+[E ] PASS  P25  docker volume delta zero after full delete
+[E ] PASS  P26  server-wide orphan scan clean
+[E] phase E verdict: ALL-GREEN (26 checks)
+cleanup: project deleted (http 204)
+artifacts: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261209-230102

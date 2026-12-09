@@ -8,6 +8,7 @@
 | 12-08 de1f 轮 (run-154829 + dcheck) | **de1fd335b** + init.sh 5528B（perms 循环加 `#` 注释跳过=上轮唯一残留的修法落地） | 32 模板口径（排 NFS+NOS×3）：**AB 29 PASS+2 FIXED+1 FAIL-KNOWN、C 29 FIXED(E)+AAA+StoneWork、D 门 200/200、零 FAIL-NEW**；dcheck 属主原生全对、Fatal 0/0/0、噪音 0/0/0 | out/run-20261208-154829、full-run-de1f-154829.log、项目 matrix33-dcheck-de1f=cb37e101 |
 | 12-09 3.1.0a8 轮 (run-155051 + dcheck×2) | **3.1.0a8 出包口径**（版本串无 dev 后缀；上轮 dev de1fd335b 之后 gns3server 较多更新） | 31 模板口径（StoneWork 已删+cEOS 已不在，总 36→34）：**AB 29 PASS+PGPP FIXED(C)+AAA FIXED(TPL)、C 31 FIXED(E)/FIXED(TPL) 全活全持久、D 门 200/200、零 FAIL-NEW**；dcheck 属主 9/9 原生、Fatal 0/0/0、噪音 0/0/0；**`.gns3_perms` 新增 `# gns3:` 注释行=行为学补证 init.sh 跳过修法** | out/run-20261209-155051、full-run-310a8-*.log、项目 matrix33-dcheck-*（见下） |
 | 12-09 3.1.0a8 全量四阶段轮 (run-224838) | 同上，首次 AB+C+D+**E** 全链（31 模板口径，EXCLUDED 不变） | **AB 31/31、C 31/31、D 2/2 全 PASS；E 25/26——唯一 FAIL=P26 harness 解析 bug**（节点名带点：`Jupyter2.7-1` 的容器名 `GNS3.Jupyter2.7-1.<uuid>` split(".")[2] 取到 `7-1` 误判孤儿；rsplit 取末段修复，standalone 复跑 26/26 ALL-GREEN）；**服务器侧零真孤儿**（容器/项目/目录三查全净）；cleanup 204 静默 | out/run-20261209-224838、full-run-310a8-full-*.log |
+| 12-09 3.1.0a8 全量五阶段轮 (run-230102) | 同上，**D 扩为 D1+D2**：D1 牺牲节点门不变 + **D2 逐模板 plain-restart 扫描**（复用 C 阶段节点，带 AB 参数+历经关开环，每只 stop→start，HTTP 200+容器活，settle 封顶 30s 就绪性归 C） | **AB 31/31、C 31/31、D1 2/2、D2 31/31、E 26/26 全绿零 FAIL**——E2 已修后同会话 plain-restart 对全部 31 模板无幺蛾子；cleanup 204 静默 | out/run-20261209-230102、full-run-310a8-D2-*.log、state_d2.json |
 
 ## musl 轮定案（12-08）
 

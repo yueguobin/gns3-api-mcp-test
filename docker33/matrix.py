@@ -655,6 +655,49 @@ def main():
         for nid in sacrificial:
             api("DELETE", f"/projects/{pid}/nodes/{nid}")
 
+    if args.phase == "all" and templates:
+        # D2: per-template plain-restart sweep — reuse the C-phase nodes (they
+        # carry AB params and survived the close/open cycle), stop->start each
+        # in the same open session. Service probes are NOT re-run here (AB/C
+        # own readiness); the gate is HTTP 200 + container exited-then-alive.
+        def plain_restart(n):
+            rec = {"template": n["template"], "node_id": n["node_id"], "node_name": n["node_name"]}
+            reg = REGISTRY.get(n["template"], {})
+            try:
+                api("POST", f"/projects/{pid}/nodes/{n['node_id']}/stop")
+                c = container_of(n["node_name"], pid)
+                exited = False
+                for _ in range(12):     # stop -> exited (persists per P10 contract)
+                    s = inspect_state(c) if c else None
+                    if s is None or s["status"] == "exited":
+                        exited = True
+                        break
+                    time.sleep(3)
+                st2, body2 = api("POST", f"/projects/{pid}/nodes/{n['node_id']}/start")
+                if st2 not in (200, 201):
+                    rec.update({"verdict": "FAIL", "fail_reason": f"restart {st2}: {str(body2)[:110]}"})
+                    return rec
+                w = watch_container(c, min(reg.get("settle", 20), 30))
+                ok = exited and w["alive"]
+                rec.update({"alive": w["alive"], "verdict": "PASS" if ok else "FAIL"})
+                if not ok:
+                    rec["fail_reason"] = f"exited={exited} alive={w['alive']} state={w.get('state')}"
+                return rec
+            except Exception as e:
+                rec.update({"verdict": "FAIL", "fail_reason": f"harness: {repr(e)[:110]}"})
+                return rec
+        print(f"[D2] per-template plain-restart sweep ({len(ab_results)} nodes, workers={args.workers})")
+        results = []
+        with ThreadPoolExecutor(max_workers=args.workers) as ex:
+            futs = {ex.submit(plain_restart, n): n["template"] for n in ab_results}
+            for f in as_completed(futs):
+                r = f.result()
+                results.append(r)
+                print(f"[D2] {r['template']:28s} {r.get('verdict')} "
+                      f"alive={r.get('alive')} {r.get('fail_reason','')[:90]}")
+        results.sort(key=lambda r: r["template"])
+        json.dump({"results_d2": results}, open(f"{outdir}/state_d2.json", "w"), indent=1)
+
     if args.phase in ("all", "E") and templates:
         run_e(templates, outdir)
 
