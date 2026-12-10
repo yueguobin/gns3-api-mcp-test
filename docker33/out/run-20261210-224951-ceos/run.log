@@ -1,0 +1,33 @@
+server: 3.1.0a8 (http 200)
+template: cEOS = 364d69dd-8e7f-44f4-a532-c262c9238f90 (image=ceos:4.37.0F, netmiko_device_type=arista_eos)
+[C ] PASS  C01  POST /projects -> 201 opened
+[C ] PASS  C02  create node -> 201 stopped + console_type 原样(docker_exec)
+[C ] PASS  C03  四参数 PUT 落位 (nested)
+[C ] PASS  C04  首启 arista_eos_telnet ready (49s, image=4.37.0F-51574443.4370F)
+[C ] PASS  C05  四参数容器内+宿主侧核查 {'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok', 'ev_host': 'ok', 'cfg_host': 'ok', 'ceos_mounts': ['/etc/advfile33.txt', '/mnt/flash', '/opt/advtest33']}
+[C ] OBS   C05b  extra_hosts: env=127.0.1.1	advhost33.local /etc/hosts=NO-ENTRY HostConfig=null  got: 
+[C ] OBS   C05c  容器 Privileged=true（模板字段 null=appliance/服务端侧补）  got: 
+[C ] OBS   C05d  .gns3_perms /hostvol 前缀扫描: 零命中  got: 
+[C ] PASS  C06  write memory 定案 hostname=ceos33（state 正控+宿主 startup-config 载体）
+[C ] PASS  C07  运行态 extra_configs PUT -> 409 compute_conflict
+[C ] FAIL  C08  plain-restart arista_eos_telnet ready+hostname 持久 (stop exit=137, 驻留=True, 33s)  got: persist=False %% show running-config | include hostname
+
+ceos33#
+ceos33#show running-config | include hostname
+[C ] PASS  C08b  plain-restart 后参数持久 {'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'}
+[C ] PASS  C09  关开环(状态门控) arista_eos_telnet ready+配置+参数+挂载全持久 (stop=True closed=True/204 gone=True opened=True/200 back=True start=200, 49s)
+[C ] PASS  C10  DELETE 运行态节点 -> 204 空体; 容器+目录摘除
+[C ] PASS  C11  GET/DELETE/start 已删节点 -> 404 node_not_found
+[C ] PASS  C12  DELETE project -> 204 空体
+[C ] PASS  C13  GET/DELETE 已删 + DELETE 不存在项目 -> 404 project_not_found
+[C ] PASS  C14  残留六面即时审计 {'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}
+[C ] PASS  C14b  残留六面延迟 15s 复查 {'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}
+[C ] PASS  C15  全服孤儿扫描（容器/目录）零孤儿
+
+============================================================
+cEOS standalone verdict: 1 FAIL / 20 checks
+  FAIL C08: plain-restart arista_eos_telnet ready+hostname 持久 (stop exit=137, 驻留=True, 33s)  got: persist=False %% show running-config | include hostname
+
+ceos33#
+ceos33#show running-config | include hostname
+artifacts: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261210-224951-ceos

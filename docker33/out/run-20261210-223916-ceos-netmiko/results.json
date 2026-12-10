@@ -1,0 +1,5 @@
+[
+  {"ref": "T1", "check": "arista_eos_telnet 连接+show version 含 Arista/EOS", "ok": True, "got": "\ncEOS-1#show version\nArista cEOSLab\nHardware version: \nSerial number: 28C70EFF58DB5D6E8F90D8DC0A30D374\nHardware MAC address: 0242.e1ee.413d\nSystem MAC"},
+  {"ref": "T3", "check": "hostname 提交 + show run 回读一致", "ok": True, "got": "\nceos-netmiko-t#\nceos-netmiko-t#show running-config | include hostname\nhostname ceos-netmiko-t\nceos-netmiko-t#\nceos-netmiko-t#"},
+  {"ref": "T2", "check": "arista_eos SSH 型连 telnet 端口（预期失败）", "ok": True, "got": "如期失败: NetmikoTimeoutException("\\nA paramiko SSHException occurred during connection creation:\\n\\nError reading SSH protocol banner\"utf-8\" codec can\"t decode byte 0xff"}
+]

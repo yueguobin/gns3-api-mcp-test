@@ -1,0 +1,45 @@
+cEOS netmiko direct test  2026-12-10 22:39:16  -> 127.0.0.1:5000
+========================================================================
+T0 raw socket probe 127.0.0.1:5000
+  raw bytes (37): b'\xff\xfd\x18\x1b[H\x1b[2JcEOS-1#  \r\ncEOS-1#\r\ncEOS-1#'
+========================================================================
+T1 netmiko arista_eos_telnet -> 127.0.0.1:5000
+  prompt: 'cEOS-1#'
+  base_prompt='cEOS-1' in_config=False
+  show version (529 bytes):
+
+cEOS-1#show version
+Arista cEOSLab
+Hardware version: 
+Serial number: 28C70EFF58DB5D6E8F90D8DC0A30D374
+Hardware MAC address: 0242.e1ee.413d
+System MAC address: 0242.e1ee.413d
+
+Software image version: 4.37.0F-51574443.4370F (engineering build)
+Architecture: x86_64
+Internal build version: 4.37.0F-51574443.4370F
+Internal build ID: 71c0f8e9-12fc-4d30-bc39-6c6a022beb38
+Image format version: 1.0
+Image optimization: None
+
+Kernel version: 7.2.6-1-default
+
+Uptime: 6 minutes
+Total memory: 65493096 kB
+Free memory: 49389096 kB
+
+cEOS-1#
+[T ] PASS  T1  arista_eos_telnet 连接+show version 含 Arista/EOS
+========================================================================
+T3 config round-trip: hostname + show run 验证
+  config out: '\ncEOS-1#\nconfigure terminal\n\ncEOS-1#configure terminal\ncEOS-1(config)#\ncEOS-1(config)#\ncEOS-1(config)#hostname ceos-netmiko-t\nceos-netmiko-t(config)#\nceos-netmiko-t(config)#\nceos-netmiko-t(config)#end\nceos-netmiko-t#'
+  verify out: '\nceos-netmiko-t#\nceos-netmiko-t#show running-config | include hostname\nhostname ceos-netmiko-t\nceos-netmiko-t#\nceos-netmiko-t#'
+[T ] PASS  T3  hostname 提交 + show run 回读一致
+========================================================================
+T2 netmiko arista_eos (SSH 型) -> 127.0.0.1:5000  (预期失败)
+[T ] PASS  T2  arista_eos SSH 型连 telnet 端口（预期失败）
+========================================================================
+SUMMARY: 3/3 PASS
+  PASS  T1  arista_eos_telnet 连接+show version 含 Arista/EOS
+  PASS  T3  hostname 提交 + show run 回读一致
+  PASS  T2  arista_eos SSH 型连 telnet 端口（预期失败）

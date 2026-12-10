@@ -1,0 +1,122 @@
+[
+ {
+  "ref": "C01",
+  "check": "POST /projects -> 201 opened",
+  "ok": true,
+  "got": "201 {'name': 'matrix33-ceos-224413', 'project_id': 'ad418cd1-0625-4b44-a8f1-af6f910ca28a', 'path': '/home/yueguobin/GNS3/projects/ad418cd1-0625-"
+ },
+ {
+  "ref": "C02",
+  "check": "create node -> 201 stopped + console_type 原样(docker_exec)",
+  "ok": true,
+  "got": "201 {'compute_id': 'local', 'name': 'cEOS-1', 'node_type': 'docker', 'node_id': 'b8405f6e-6e64-4b58-8898-11eb8d137fa0', 'con"
+ },
+ {
+  "ref": "C03",
+  "check": "四参数 PUT 落位 (nested)",
+  "ok": true,
+  "got": "verify failed"
+ },
+ {
+  "ref": "C04",
+  "check": "首启 arista_eos_telnet ready (49s, image=4.37.0F-51574443.4370F)",
+  "ok": true,
+  "got": ""
+ },
+ {
+  "ref": "C05",
+  "check": "四参数容器内+宿主侧核查 {'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok', 'ev_host': 'ok', 'cfg_host': 'ok', 'ceos_mounts': ['/mnt/flash', '/opt/advtest33', '/etc/advfile33.txt']}",
+  "ok": true,
+  "got": "{'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok', 'ev_host': 'ok', 'cfg_host': 'ok', 'ceos_mounts': ['/mnt/flash', '/opt/advtest33', '/etc/advfile33.txt']}"
+ },
+ {
+  "ref": "C05b",
+  "check": "extra_hosts: env=127.0.1.1\tadvhost33.local /etc/hosts=NO-ENTRY HostConfig=null",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "ref": "C05c",
+  "check": "容器 Privileged=true（模板字段 null=appliance/服务端侧补）",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "ref": "C05d",
+  "check": ".gns3_perms /hostvol 前缀扫描: 零命中",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "ref": "C06",
+  "check": "write memory 定案 hostname=ceos33（state 正控+宿主 startup-config 载体）",
+  "ok": false,
+  "got": "cfg_out=nput (privileged mode required)\ncEOS-1>\n%% hostname ceos33\n% Invalid input\ncEOS-1>\n%% end\n% Invalid input\ncEOS-1>\n%% write memory\n% Invalid input (privileged mode required)\ncEOS-1> state=%% show running-config | include hostname\n% Invalid inp"
+ },
+ {
+  "ref": "C07",
+  "check": "运行态 extra_configs PUT -> 409 compute_conflict",
+  "ok": true,
+  "got": "409 {'message': '\"cEOS-1\" must be stopped to change extra_configs: the container is recreated and changes made inside it are lost', 'code': 'compute_conflict'}"
+ },
+ {
+  "ref": "C08",
+  "check": "plain-restart arista_eos_telnet ready+hostname 持久 (stop exit=137, 驻留=True, 35s)",
+  "ok": false,
+  "got": "persist=False %% show running-config | include hostname\n% Invalid input (privileged mode required)\ncEOS-1>"
+ },
+ {
+  "ref": "C08b",
+  "check": "plain-restart 后参数持久 {'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'}",
+  "ok": true,
+  "got": "{'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'}"
+ },
+ {
+  "ref": "C09",
+  "check": "关开环(状态门控) arista_eos_telnet ready+配置+参数+挂载全持久 (stop=True closed=True/204 gone=True opened=True/200 back=True start=200, 49s)",
+  "ok": false,
+  "got": "stop=True closed=True/204 gone=True opened=True/200 back=True start=200 persist=False mounts_ok=True {'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'}"
+ },
+ {
+  "ref": "C10",
+  "check": "DELETE 运行态节点 -> 204 空体; 容器+目录摘除",
+  "ok": true,
+  "got": "204 body=None removed=True dir=?"
+ },
+ {
+  "ref": "C11",
+  "check": "GET/DELETE/start 已删节点 -> 404 node_not_found",
+  "ok": true,
+  "got": "GET:404/node_not_found DELETE:404/node_not_found POST/start:404/node_not_found"
+ },
+ {
+  "ref": "C12",
+  "check": "DELETE project -> 204 空体",
+  "ok": true,
+  "got": "204 None"
+ },
+ {
+  "ref": "C13",
+  "check": "GET/DELETE 已删 + DELETE 不存在项目 -> 404 project_not_found",
+  "ok": true,
+  "got": "GET:404/project_not_found DELETE:404/project_not_found DELETE:404/project_not_found"
+ },
+ {
+  "ref": "C14",
+  "check": "残留六面即时审计 {'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}",
+  "ok": true,
+  "got": "{'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}"
+ },
+ {
+  "ref": "C14b",
+  "check": "残留六面延迟 15s 复查 {'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}",
+  "ok": true,
+  "got": "{'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}"
+ },
+ {
+  "ref": "C15",
+  "check": "全服孤儿扫描（容器/目录）零孤儿",
+  "ok": true,
+  "got": "[]"
+ }
+]
