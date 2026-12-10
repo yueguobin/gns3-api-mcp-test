@@ -1,0 +1,20 @@
+[T ] PASS  T1  项目+节点+console_type=telnet (PUT 200, GET console_type=telnet, console=5000)
+start http=200 console_port=5000
+  boot-wait 13s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+[T ] PASS  T2  netmiko 登录成功 (48s)
+[T ] PASS  T3  show version 含 IOS XR
+[T ] PASS  T4  show running-config 可取
+[T ] FAIL  T5  configure/hostname/commit/end 提交  got: commit_out=
+Thu Dec 10 02:10:16.519 UTC
+RP/0/RP0/CPU0:xrd33(config)#
+
+RP/0/RP0/CPU0:xrd33(config)# end_out=
+RP/0/RP0/CPU0:xrd33#
+
+RP/0/RP0/CPU0:xrd33#
+[T ] PASS  T6  show running-config 含 hostname xrd33
+
+============================================================
+XRd CLI(netmiko) verdict: 1 FAIL / 6 checks
+project 保留供 WebUI 复核: b06fea77-4de0-404f-b13a-3f894842768c
+artifacts: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261210-100902-xrd-cli

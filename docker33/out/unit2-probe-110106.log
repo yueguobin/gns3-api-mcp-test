@@ -1,0 +1,5 @@
+setup: project=b8f71c6a-b012-44fd-a9c6-64e1baa36467 port=5000
+stopped
+restarted，等 20s（复现静默窗口）...
+UNIT2: FAIL 异常=ReadTimeout("\n\nPattern not detected: '(?:RP/0/[^\\\\n]*#\\\\s*$|\\\\(config\\\\)#\\\\s*$)' in output.\n\nThings you might try to fix this:\n1. Adjust the regex pattern to better identify the terminating string. Note, in\nmany situations the pattern is automatically based on the network device's pr 耗时=15.6s
+cleanup done

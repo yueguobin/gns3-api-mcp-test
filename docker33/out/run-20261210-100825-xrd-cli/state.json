@@ -1,0 +1,8 @@
+[
+ {
+  "ref": "T1",
+  "check": "项目+节点+console_type=telnet (PUT 200, GET console_type=docker_exec, console=5000)",
+  "ok": false,
+  "got": "201/201/200 {'compute_id': 'local', 'name': 'XRdControlPlane-1', 'node_type': 'docker', 'node_id': '6d1fef38-d17d-4c14-a994-44545f15"
+ }
+]

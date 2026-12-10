@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/unit2_probe_login.py", line 13, in <module>
+    import xrd_telnet  # noqa: E402,F401  (import 即注册 gns3_xrd_telnet)
+    ^^^^^^^^^^^^^^^^^
+  File "/home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/xrd_telnet.py", line 16, in <module>
+    from netmiko.cisco.cisco_xr_telnet import CiscoXRTelnetConnection
+ModuleNotFoundError: No module named 'netmiko.cisco.cisco_xr_telnet'

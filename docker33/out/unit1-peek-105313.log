@@ -1,0 +1,11 @@
+setup: project=8150e736-df99-4ef0-af3d-7b353a48829a port=5001 start=200
+首启后窥 10s: banner=False bytes=5
+stop=200
+restart=200，等 20s 后裸窥 25s...
+======================================== 重启后 console 原文（尾 1200 字） ========================================
+��RP/0/RP0/CPU0:Dec 10 02:54:47.335 UTC: pyztp2[351]: %INFRA-ZTP-4-EXITED : ZTP exited 
+
+
+==========================================================================================
+判定: banner=False bytes=90
+cleanup done

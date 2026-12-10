@@ -58,8 +58,32 @@
 - **背景**：用户点名 XRd 单独跑；matrix.py EXCLUDED 排除它，新增 `xrd_test.py` 单独口径（17 检查 X01–X15，复用 matrix.py 成熟件：api 错误信封/merged 合并语义/残留函数）。XR 持久化标的升级：configure `hostname xrd33` commit + show-run 正控——比 advtest marker 更狠，直接压 `/xr-storage` 契约（usage 文档明言 committed config 跨 stop/start 持久）。
 - **XR CLI 自动化四条死路（全部实测，知识入库）**：①GNS3 console（docker_exec）：login 在 Password: 前 flush 预输入（12-08）；②`xr_cli.sh -c` 一次性参数：漏到 bash 执行（12-08）；③`docker exec -i` 纯管道喂 stdin：`tty-infra` 拒绝——XR CLI 强制 TTY（12-09）；④pty 桥接但 login 前预灌输入：同样被 flush（12-09 pty 首测，Username: 差一拍）。pty 半通实况：`User Access Verification` ~30s 出现（xr_cli.sh 会话初始化 ~30s），admin 发入后 Password 不出、无回显=输入未被消费。
 - **通道无关项两轮复验全绿**（通道坏了不冤枉节点）：X01/X02 建项目建节点契约、X03 四参数 nested PUT 落位（模板基线 firstboot.cfg+xr-storage 卷+24 网卡 env 未顶掉）、X05 四参数容器内+宿主侧全 ok（marker/advfile33.txt/env/xr-storage 两卷挂载）、X05b extra_hosts 惰性=12-08 同款（env 携带、/etc/hosts 无条目、HostConfig=null）、X05c 容器 Privileged=true（模板字段 null=appliance/服务端侧补，复确认）、X05d `.gns3_perms` 零 /hostvol、X07 运行态 extra_configs PUT→409 compute_conflict、X08 stop→容器驻留 exited。
-- **用户定策=转 netmiko（下轮入口）**：server device 工具链（netmiko/nornir）**要求 `console_type=telnet`**——源码 `agent/gns3_copilot/utils/get_gns3_device_port.py:122` 明拒 docker_exec（"Netmiko device tools require console_type 'telnet'"）；当前模板 console_type=docker_exec（GNS3_CONSOLE_CMD/GNS3_CONSOLE_RESIZE 仅被 docker_exec 路径消费，`compute/docker/vendor_docker_vm.py:515`）。**旧模板时代 netmiko cisco_xr_telnet 全流程可用**（device_config_send/device_show_run 自动登录 admin/cisco，见记忆 xrd-node-device-config）。下轮步骤：stop→PUT console_type=telnet（容器重建）→start→raw telnet 看 banner→netmiko 登录跑通后回填 xrd_test.py 的 xr_cli()。/xr-storage 持久化 ⇒ 换 console_type 不丢已 commit 配置；首启种子 admin/cisco 仅 storage 空时生效。
+- **用户定策=转 netmiko（下轮入口）**：~~server device 工具链（netmiko/nornir）要求 `console_type=telnet`——源码 `get_gns3_device_port.py:122` 明拒 docker_exec~~ **【12-10 更正：此前提已过时——PR #3283（d5a0ca711，12-09 合并）"allow docker_exec consoles in the netmiko device tools" 已放行 telnet+docker_exec 双通道】**；当时模板 console_type=docker_exec（GNS3_CONSOLE_CMD/GNS3_CONSOLE_RESIZE 仅被 docker_exec 路径消费，`compute/docker/vendor_docker_vm.py:515`）。**旧模板时代 netmiko cisco_xr_telnet 全流程可用**（device_config_send/device_show_run 自动登录 admin/cisco，见记忆 xrd-node-device-config）。实际走的下轮步骤：stop→顶层 PUT console_type=telnet（容器重建）→start→netmiko 登录跑通后回填 xrd_test.py 的 xr_cli()。/xr-storage 持久化 ⇒ 换 console_type 不丢已 commit 配置；首启种子 admin/cisco 仅 storage 空时生效。
 - **netmiko 直连要点**（读 server 源码定案）：host=console_host（0.0.0.0 时取 controller）、port=node console_port、device_type=cisco_xr_telnet、netmiko_device_type 来自模板字段（非 tags）。
+
+## XRd CLI 通道定案（12-10，netmiko 全通 6/6）
+
+- **前提更正（用户指出）**：server device 工具链经 **PR #3283**（d5a0ca711，12-09 合并）已同时放行 `telnet` 与 `docker_exec` console——"源码明拒 docker_exec"是读旧源码得出的过时结论。本 harness 的 telnet 化仅是**直连 netmiko 拨号的自身前提**（xr_cli 直连拨号走 telnet 语义），非工具链限制；走 server device 工具链/MCP 的话 docker_exec 现在可直接用（免 telnet 化的备选通道）。
+- **新测试件 `xrd_cli_test.py`（T1–T6）ALL-GREEN**：T1 telnet 化、T2 netmiko 登录（47s）、T3 show version、T4 show-run 可取、T5 configure/hostname/commit/end、T6 show-run 含 hostname xrd33 正控。**XR CLI 自动化通道定案=netmiko cisco_xr_telnet**，四死路（console flush / -c 漏 bash / 纯管道 tty-infra / pty 预灌 flush）就此封存。
+- **通道配方（三修定案）**：①建节点后 **顶层 PUT `{"console_type": "telnet"}`**——console_type 是节点顶层字段（同 name/console 一类），nested properties PUT 返回 200 但**静默无效**（GET 复核抓出）；②netmiko 4.7.0 异常类已改名（NetmikoAuthException 不存在）→宽捕获 Exception；③启动后轮询 netmiko 登录（20s 拍）直至成功。
+- **实测时序**：XR CLI 就绪 **<48s**（12s 首试认证失败=XR 未就绪，47s 第二拍中）——模板 usage 文档"2-3 minutes to boot"过度保守，用户口径 10-20s 成立。
+- **XR 24.4.1 commit 输出契约**：`时间戳行 + 新提示符`，**不吐 "Commit complete" 字样**——提示符当场变新 hostname（`xrd33(config)#`）；断言以提示符推进 + show-run 正控为准。
+- **本轮三连修全部由测试自身抓出**（先跑后断言原则）：nested PUT 静默无效、异常类改名、commit 输出假设错误。
+- **留证**：项目 `matrix33-xrd-cli-101200 = cda8018c-17ac-470e-819b-51f6664baddb` 运行中（console 5001，hostname xrd33 已 commit）；历轮废项目（e86f68b6 嵌套 PUT 版、b06fea77 断言版）已删。
+
+## XRd 持久化调查与修法定案（12-10，单元测试链 + 官方文档对照）
+
+- **17 项全链两跑（netmiko 通道版）**：15/20 绿——X01–X07、X10–X15 全过（含六面残留审计零残留）；X08/X09 FAIL。X09 = 我的流程 bug（close 的停机不同步：轮询 90s 容器未 exited，start 撞上停机流程被 SIGKILL 137）→ 已修：close 前显式 stop。X08 = 重启后 CLI 登录全败 → 引出下面的调查链。
+- **单元纪律（用户两次纠正后确立）**：一次只测一个功能点，先诊断后修，不追求大而全。unit1–unit5 + xrd_cli_test 六个单元逐步闭环。
+- **单元 1（console 语义）**：GNS3 telnet console = 直播流不回放——晚连接看不到历史输出；不喂输入 tty 无任何输出。
+- **单元 2/2b（真凶现形）**：netmiko 标准 telnet_login 在静默 console 上必死；裸 socket 回车戳探出重启后 console 实况 = **"NO root-system username is configured" Administrative User Dialog**——XRd 的初始管理员对话框，不是登录页。X08 的 `AuthenticationException` = netmiko 把 `Enter root-system username:` 当登录提示喂了 admin，对话框回 `% Entry must not be null.`。
+- **回车探测登录类 `xrd_telnet.py`**（仿 server custom_netmiko/vpcs_telnet.py）：`\n`×4/轮 ×3 轮戳醒 tty，按响应分支（Username: → 登录 / XR 提示符 → 直通），注册 device_type `gns3_xrd_telnet`。netmiko 4.7 类名 `netmiko.cisco.cisco_xr.CiscoXrTelnet`（旧路径 cisco_xr_telnet 模块已不存在）。
+- **根因链（官方文档对照后定案，此前 root-lr→root-system 修法作废）**：①官方 knobs 表：`XR_FIRST_BOOT_CONFIG` 只管首启、`XR_EVERY_BOOT_CONFIG` 每次开机（首启时前者在则后者被忽略）；②官方 compose 教程：持久化 = 一个卷挂 `/xr-storage/` 整树，day-0 = bind `/etc/xrd/startup.cfg`（无需 env）；③对话框出现条件 = 无配置启动，root-lr 用户即可跳过（教程明文）——与组名无关，用户判断正确。
+- **单元 4（every-boot 实测，用户否决）**：env 换 XR_EVERY_BOOT_CONFIG → 对话框消失、登录 OK，但 **commit 的 hostname 重启丢失（prompt 回 ios）**——every-boot 是覆盖式（每次开机 startup = 种子文件）。用户裁定不可接受（"重启就覆盖，实验还怎么做"）。
+- **镜像结构实锤（split-brain 根因）**：`/xr-storage/` 全是符号链接（config/disk1/log/scratch → `/xr-storage-shadow/*`），真根 = `/xr-storage-shadow`（config/disk1/log/scratch 四目录都在，**log 也在 shadow 下**）。仓库 .gns3a 作者本意 = 整树挂两个根；线上模板（躲 log 农场的设计）挂 `/xr-storage/{config,disk1}` 两个子目录——**恰好挂在符号链接位**：bind 挂载点遮掉符号链接 → XRd 按 shadow 原层写 → bind 收空。单元 3 实测宿主侧仅 .gns3_perms、容器侧镜像原始内容，两侧对不上。
+- **修法定案（单元 5 三验全过）**：`extra_volumes = ["/xr-storage-shadow/config", "/xr-storage-shadow/disk1"]`——真根子目录，bind 不遮链接，`/xr-storage/config → shadow/config → 宿主` 链路恢复；/proc/mounts 旁证实挂。重启后无对话框 + username admin 在 + **hostname xrd33 存活（prompt=xrd33）**。log 留镜像层（零持久化价值，12-08 自愈实验已证），关机速度顾虑保留。
+- **模板修复**：线上模板 extra_volumes 换成 shadow 版（env 不动：XR_FIRST_BOOT_CONFIG 首启种子 + storage 扛重启，组合正好）。存量节点 storage 从未写入，重建节点即受益。
+- **netmiko 直连补充要点**：stop 为同步调用（用户实测 ~10s 返回 200 且容器已 exited——XRd 停机 40s 级是 GNS3_STOP_TIMEOUT 宽限，非 API 等待）。
 
 ## 留证项目（GNS3 服务器上）
 

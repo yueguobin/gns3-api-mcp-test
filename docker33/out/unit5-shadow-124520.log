@@ -1,0 +1,42 @@
+setup: project=7d03387b-48ec-4c76-9b11-a7b60c03a4bf
+参数: PUT=200/200 extra_volumes落地=True console=telnet
+start: port=5001，等 60s 首启...
+容器侧 /xr-storage 链接状态: total 0
+drwxr-xr-x 1 root root   42 Dec 10 04:45 .
+drwxr-xr-x 1 root root  228 Dec 10 04:45 ..
+drwxr-xr-x 1 root root  218 Dec 10 04:45 config
+drwxr-xr-x 1 root root  142 Dec 10 04:45 disk1
+drwxr-xr-x
+容器侧 mounts: /dev/mapper/system-home /xr-storage-shadow/disk1 xfs rw,relatime,inode64,logbufs=8,logbsize=32k,noquota 0 0
+/dev/mapper/system-home /xr-storage-shadow/config xfs rw,relatime,inode64,logbufs=8,logbsize
+
+== 首启登录 + commit ==
+  登录=OK
+  首启 show-run: hostname=在 username admin=在
+
+== 首启后 storage ==
+  [首启后] /xr-storage-shadow/config -> /home/yueguobin/GNS3/projects/7d03387b-48ec-4c76-9b11-a7b60c03a4bf/project-files/docker/1fac5502-55db-41f3-8315-b268b7ee896f/xr-storage-shadow/config: 1 文件, grep username/hostname: 零命中
+  [首启后] /xr-storage-shadow/disk1 -> /home/yueguobin/GNS3/projects/7d03387b-48ec-4c76-9b11-a7b60c03a4bf/project-files/docker/1fac5502-55db-41f3-8315-b268b7ee896f/xr-storage-shadow/disk1: 1 文件, grep username/hostname: 零命中
+
+restarted，等 25s...
+== 重启后三验 ==
+  ①登录=OK
+  ②username admin=在  ③hostname xrd33=在 (prompt=xrd33)
+  输出尾: bitEthernet0/0/0/20
+ shutdown
+!
+interface GigabitEthernet0/0/0/21
+ shutdown
+!
+interface GigabitEthernet0/0/0/22
+ shutdown
+!
+end
+
+RP/0/RP0/CPU0:xrd33#
+
+
+== 重启后 storage ==
+  [重启后] /xr-storage-shadow/config -> /home/yueguobin/GNS3/projects/7d03387b-48ec-4c76-9b11-a7b60c03a4bf/project-files/docker/1fac5502-55db-41f3-8315-b268b7ee896f/xr-storage-shadow/config: 1 文件, grep username/hostname: 零命中
+  [重启后] /xr-storage-shadow/disk1 -> /home/yueguobin/GNS3/projects/7d03387b-48ec-4c76-9b11-a7b60c03a4bf/project-files/docker/1fac5502-55db-41f3-8315-b268b7ee896f/xr-storage-shadow/disk1: 1 文件, grep username/hostname: 零命中
+cleanup done

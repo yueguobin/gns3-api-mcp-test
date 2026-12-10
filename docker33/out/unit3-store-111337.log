@@ -1,0 +1,28 @@
+setup: project=19000bcf-46f5-40cd-af07-093fc0cabe61 node=c49584a2-5ab2-4be7-bfd6-a478de533409
+container=GNS3.XRdControlPlane-1.19000bcf-46f5-40cd-af07-093fc0cabe61 host_source=/home/yueguobin/GNS3/projects/19000bcf-46f5-40cd-af07-093fc0cabe61/project-files/docker/c49584a2-5ab2-4be7-bfd6-a478de533409/xr-storage/config
+
+== 宿主侧 /xr-storage/config ==
+  .gns3_perms  (27B)
+grep username: (零命中)
+grep hostname: (零命中)
+
+== 容器侧对照 ==
+total 32
+drwxr-xr-x 1 admin iosxr   218 Dec 10 03:14 .
+drwxr-xr-x 1 root  root     42 Dec 10 03:13 ..
+-rw-r--r-- 1 admin iosxr   260 Dec 10 03:13 .gns3_perms
+drwx------ 1 root  iosxr    12 Dec 10 03:13 SWTAmRoot
+drwxr--r-- 1 root  iosxr    30 Dec 10 03:13 aaa
+drwxr-xr-x 1 root  iosxr     0 Dec 10 03:14 bootz
+drwxr--r-- 1 root  iosxr    24 Dec 10 03:14 cepki
+drwxr-xr-x 1 root  iosxr     0 Dec 10 03:14 ciscossh
+drwxr-xr-x 1 admin iosxr    50 Dec 10 03:13 confd
+drwxr-xr-x 1 root  root     18 Dec 10 03:13 config
+drwxr--r-- 1 root  iosxr    42 Dec 10 03:14 crypto_tam
+-rw-rw-rw- 1 iosxr iosxr 25558 Dec 10 03:13 default_profile.cfg
+drwxrwxrwx 1 root  iosxr     0 Dec 10 03:14 eem_rdsfs
+drwxr-xr-x 1 root  iosxr     8 Dec 10 03:14 grpc
+drwxrwxrwx 1 root  iosxr    56 Dec 10 03:13 health-data
+drwxrwxrwx 1 root  iosxr     0 Dec 10 03:13 snmp
+
+cleanup done

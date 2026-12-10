@@ -1,0 +1,38 @@
+[
+ {
+  "ref": "T1",
+  "check": "项目+节点+console_type=telnet (PUT 200, GET console_type=telnet, console=5000)",
+  "ok": true,
+  "got": "201/201/200 {'compute_id': 'local', 'name': 'XRdControlPlane-1', 'node_type': 'docker', 'node_id': '0aca8087-7471-4beb-a8fc-39218b05"
+ },
+ {
+  "ref": "T2",
+  "check": "netmiko 登录成功 (48s)",
+  "ok": true,
+  "got": ""
+ },
+ {
+  "ref": "T3",
+  "check": "show version 含 IOS XR",
+  "ok": true,
+  "got": "\nThu Dec 10 02:09:52.709 UTC\nCisco IOS XR Software, Version 24.4.1 LNT\nCopyright (c) 2013-2024 by Cisco Systems, Inc.\n\nBuild Information:\n Built By   "
+ },
+ {
+  "ref": "T4",
+  "check": "show running-config 可取",
+  "ok": true,
+  "got": "\nThu Dec 10 02:10:02.319 UTC\n!! Building configuration...\n!! IOS XR Configuration 24.4.1\n!! No configuration change sinc"
+ },
+ {
+  "ref": "T5",
+  "check": "configure/hostname/commit/end 提交",
+  "ok": false,
+  "got": "commit_out=\nThu Dec 10 02:10:16.519 UTC\nRP/0/RP0/CPU0:xrd33(config)#\n\nRP/0/RP0/CPU0:xrd33(config)# end_out=\nRP/0/RP0/CPU0:xrd33#\n\nRP/0/RP0/CPU0:xrd33#"
+ },
+ {
+  "ref": "T6",
+  "check": "show running-config 含 hostname xrd33",
+  "ok": true,
+  "got": "\nThu Dec 10 02:10:31.403 UTC\n!! Building configuration...\n!! IOS XR Configuration 24.4.1\n!! Last configuration change at Thu Dec 10 02:10:16 2026 by admin\n!\nhostname xrd33\nusername admin\n group root-l"
+ }
+]

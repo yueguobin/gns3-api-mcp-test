@@ -1,0 +1,28 @@
+server: 3.1.0a8 (http 200)
+template: XRd Control Plane = 3fb7ce69-f15f-4509-a4b0-17792dbf246d
+[X ] PASS  X01  POST /projects -> 201 opened
+[X ] PASS  X02  create node -> 201 stopped + console_type=telnet (PUT 200, GET telnet)
+[X ] PASS  X03  四参数 PUT 落位 (nested)
+[X ] PASS  X04  首启 XR ready (49s, Cisco IOS XR Software, Version 24.4.1 LNT)
+[X ] PASS  X05  四参数容器内+宿主侧核查 {'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok', 'ev_host': 'ok', 'cfg_host': 'ok', 'xr_storage_mounts': ['/xr-storage/config', '/xr-storage/disk1']}
+[X ] OBS   X05b  extra_hosts: env=127.0.1.1	advhost33.local /etc/hosts=NO-ENTRY HostConfig=null  got: 
+[X ] OBS   X05c  容器 Privileged=true（模板字段 null=appliance/服务端侧补）  got: 
+[X ] OBS   X05d  .gns3_perms /hostvol 前缀扫描: 零命中  got: 
+[X ] PASS  X06  XR configure/commit/show-run 定案 hostname=xrd33
+[X ] PASS  X07  运行态 extra_configs PUT -> 409 compute_conflict
+[X ] FAIL  X08  plain-restart XR ready+hostname 持久 (stop exit=130, 驻留=True, 450s)  got: timeout tail=NetmikoAuthenticationException('Login failed: 127.0.0.1') persist=False NetmikoAuthenticationException('Login failed: 127.0.0.1')
+[X ] PASS  X08b  plain-restart 后参数持久 {'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'}
+[X ] FAIL  X09  关开环 XR ready+配置+参数+挂载全持久 (close=True, stop落地=False/0s, 21s)  got: container not running: {'status': 'exited', 'exit': '137', 'running': False} persist=False mounts_ok=True {'env': 'fail(Error response from daemon: container a4050176e89a)', 'extra
+[X ] PASS  X10  DELETE 运行态节点 -> 204 空体; 容器+目录摘除
+[X ] PASS  X11  GET/DELETE/start 已删节点 -> 404 node_not_found
+[X ] PASS  X12  DELETE project -> 204 空体
+[X ] PASS  X13  GET/DELETE 已删 + DELETE 不存在项目 -> 404 project_not_found
+[X ] PASS  X14  残留六面即时审计 {'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}
+[X ] PASS  X14b  残留六面延迟 15s 复查 {'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}
+[X ] PASS  X15  全服孤儿扫描（容器/目录）零孤儿
+
+============================================================
+XRd standalone verdict: 2 FAIL / 20 checks
+  FAIL X08: plain-restart XR ready+hostname 持久 (stop exit=130, 驻留=True, 450s)  got: timeout tail=NetmikoAuthenticationException('Login failed: 127.0.0.1') persist=False NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  FAIL X09: 关开环 XR ready+配置+参数+挂载全持久 (close=True, stop落地=False/0s, 21s)  got: container not running: {'status': 'exited', 'exit': '137', 'running': False} persist=False mounts_ok=True {'env': 'fail(Error response from daemon: container a4
+artifacts: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261210-103014-xrd

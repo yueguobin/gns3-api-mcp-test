@@ -1,0 +1,9 @@
+setup: port=5000
+restarted，等 20s...
+--- enter#1: 3B -> '��\x18'
+--- enter#2: 91B -> '\n\nRP/0/RP0/CPU0:Dec 10 03:04:58.748 UTC: pyztp2[351]: %INFRA-ZTP-4-EXITED : ZTP exited \n\n'
+--- enter#3: 347B -> '\n\n\n\n!!!!!!!!!!!!!!!!!!!! NO root-system username is configured. Need to configure root-system username. !!!!!!!!!!!!!!!!!!!!\n\n\n\n\n         --- Administrative User Dialog ---\n\n\n\n\n\n  Enter root-system username: \n\n  % Entry must not be null.\n\n\n\n  Enter root-system username: \n\n  % Entry must not be null.\n\n\n\n  Enter root-system username: '
+--- enter#4: 69B -> '\n\n\n\n  % Entry must not be null.\n\n\n\n  Enter root-system username: '
+--- enter#5: 69B -> '\n\n\n\n  % Entry must not be null.\n\n\n\n  Enter root-system username: '
+--- enter#6: 69B -> '\n\n\n\n  % Entry must not be null.\n\n\n\n  Enter root-system username: '
+cleanup done

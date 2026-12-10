@@ -1,0 +1,58 @@
+setup: project=825b0d1b-43cb-4e07-b735-52199c4a4a4c
+参数: PUT=200/200 env落地=True firstboot残留=False console=telnet
+start: port=5001，等 60s 首启...
+
+== 首启登录 ==
+  登录=OK %% show version
+
+Thu Dec 10 03:25:12.426 UTC
+Cisco IOS XR Software, Version 24.4.1 LNT
+Copyright (c) 2013-2024 by Cisco 
+
+== commit hostname ==
+  commit 输出尾: 
+
+%% commit
+
+Thu Dec 10 03:25:26.136 UTC
+RP/0/RP0/CPU0:xrd33(config)#
+
+RP/0/RP0/CPU0:xrd33(config)#
+%% end
+
+RP/0/RP0/CPU0:xrd33#
+
+RP/0/RP0/CPU0:xrd33#
+  show-run hostname=在 username admin=在
+
+== 首启后 storage 快照 ==
+  [首启后] 宿主侧 /home/yueguobin/GNS3/projects/825b0d1b-43cb-4e07-b735-52199c4a4a4c/project-files/docker/a3d40f80-d2ad-4694-b1d1-73d2af2f0980/xr-storage/config:
+    非 perms 文件数: 0
+    grep username: 零命中
+
+restarted，等 25s...
+== 重启后 ==
+  登录=OK
+  username admin=在  hostname xrd33=不在
+  输出尾: e GigabitEthernet0/0/0/19
+ shutdown
+!
+interface GigabitEthernet0/0/0/20
+ shutdown
+!
+interface GigabitEthernet0/0/0/21
+ shutdown
+!
+interface GigabitEthernet0/0/0/22
+ shutdown
+!
+end
+
+RP/0/RP0/CPU0:ios#
+
+
+== 重启后 storage 快照 ==
+  [重启后] 宿主侧 /home/yueguobin/GNS3/projects/825b0d1b-43cb-4e07-b735-52199c4a4a4c/project-files/docker/a3d40f80-d2ad-4694-b1d1-73d2af2f0980/xr-storage/config:
+    非 perms 文件数: 14
+    grep username: 零命中
+cleanup done

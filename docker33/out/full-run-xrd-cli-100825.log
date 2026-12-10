@@ -1,0 +1,6 @@
+[T ] FAIL  T1  项目+节点+console_type=telnet (PUT 200, GET console_type=docker_exec, console=5000)  got: 201/201/200 {'compute_id': 'local', 'name': 'XRdControlPlane-1', 'node_type': 'docker', 'node_id': '6d1fef38-d17d-4c14-a994-44545f15
+
+============================================================
+XRd CLI(netmiko) verdict: 1 FAIL / 1 checks
+project 保留供 WebUI 复核: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261210-100825-xrd-cli
+artifacts: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261210-100825-xrd-cli
