@@ -1,0 +1,72 @@
+setup: project=dd462daa-522b-4732-815d-d2d7bfdcdd3b port=5001
+首启 commit OK
+原容器: GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b
+原容器 inspect: {"Status": "running", "ExitCode": 0, "OOMKilled": false, "Error": "", "nMounts": 12, "mount_dests": ["/bin/udevadm", "/etc/systemd/system/systemd-udev-settle.service", "/etc/systemd/system/systemd-udev-trigger.service", "/etc/systemd/system/systemd-udevd-control.socket", "/etc/systemd/system/systemd-udevd-kernel.socket", "/etc/systemd/system/systemd-udevd.service", "/firstboot.cfg", "/gns3", "/sbi
+序列完毕（stop→close→open→start），开始 90s 监视...
+  [13:27:38] exited: {'status': 'exited', 'exit': '137', 'running': False}
+
+== 验尸 ==
+{
+ "Status": "exited",
+ "ExitCode": 137,
+ "OOMKilled": false,
+ "Error": "",
+ "nMounts": 13,
+ "mount_dests": [
+  "/bin/udevadm",
+  "/etc/network",
+  "/etc/systemd/system/systemd-udev-settle.service",
+  "/etc/systemd/system/systemd-udev-trigger.service",
+  "/etc/systemd/system/systemd-udevd-control.socket",
+  "/etc/systemd/system/systemd-udevd-kernel.socket",
+  "/etc/systemd/system/systemd-udevd.service",
+  "/firstboot.cfg",
+  "/gns3",
+  "/sbin/udevadm",
+  "/usr/bin/udevadm",
+  "/xr-storage-shadow/config",
+  "/xr-storage-shadow/disk1"
+ ],
+ "Env_tail": [
+  "GNS3_VOLUMES=/etc/network:/xr-storage-shadow/config:/xr-storage-shadow/disk1",
+  "GNS3_MAX_ETHERNET=eth23",
+  "XR_FIRST_BOOT_CONFIG=/firstb
+
+== docker events（close 之后的） ==
+  1796880450933448483 exec_create: /gns3/bin/busybox sh -c (/gns3/bin/busybox find "/xr-storage-shadow/config" -depth -print0 | /gns3/bin/busybox xargs 
+  1796880450934196824 exec_start: /gns3/bin/busybox sh -c (/gns3/bin/busybox find "/xr-storage-shadow/config" -depth -print0 | /gns3/bin/busybox xargs -
+  1796880450970661483 exec_die GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b 0
+  1796880450995561312 exec_create: /gns3/bin/busybox sh -c (/gns3/bin/busybox find "/xr-storage-shadow/disk1" -depth -print0 | /gns3/bin/busybox xargs -
+  1796880450996415949 exec_start: /gns3/bin/busybox sh -c (/gns3/bin/busybox find "/xr-storage-shadow/disk1" -depth -print0 | /gns3/bin/busybox xargs -0
+  1796880451047591726 exec_die GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b 0
+  1796880451079941251 kill GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b <no value>
+  1796880451945401893 exec_die GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b 129
+  1796880452080144819 die GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b 130
+  1796880452231388377 destroy GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b <no value>
+  1796880452349874166 create GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b <no value>
+  1796880452470335320 create cranky_hoover <no value>
+  1796880452699436731 start cranky_hoover <no value>
+  1796880452811246301 die cranky_hoover 0
+  1796880452829314467 destroy cranky_hoover <no value>
+  1796880452932243179 create admiring_joliot <no value>
+  1796880453169496800 start admiring_joliot <no value>
+  1796880453291247452 die admiring_joliot 0
+  1796880453308645202 destroy admiring_joliot <no value>
+  1796880453491390850 start GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b <no value>
+  1796880455805446011 exec_create: /gns3/bin/busybox sh -c while :; do for ifname do flags=$(/gns3/bin/busybox cat "/sys/class/net/$ifname/flags" 2>/dev
+  1796880455806914213 exec_start: /gns3/bin/busybox sh -c while :; do for ifname do flags=$(/gns3/bin/busybox cat "/sys/class/net/$ifname/flags" 2>/dev/
+  1796880456508510941 exec_die GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b 137
+  1796880456594436648 die GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b 1
+  1796880457072630035 start GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b <no value>
+  1796880457094426815 exec_create: /gns3/bin/busybox sh -c ([ -f "/etc/network/.gns3_perms" ] && /gns3/bin/busybox grep "^#" "/etc/network/.gns3_perms";
+  1796880457095303742 exec_start: /gns3/bin/busybox sh -c ([ -f "/etc/network/.gns3_perms" ] && /gns3/bin/busybox grep "^#" "/etc/network/.gns3_perms";/
+  1796880457137813755 exec_die GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b 0
+  1796880457150505060 exec_create: /gns3/bin/busybox sh -c ([ -f "/xr-storage-shadow/config/.gns3_perms" ] && /gns3/bin/busybox grep "^#" "/xr-storage-s
+  1796880457151249804 exec_start: /gns3/bin/busybox sh -c ([ -f "/xr-storage-shadow/config/.gns3_perms" ] && /gns3/bin/busybox grep "^#" "/xr-storage-sh
+  1796880457197590846 exec_die GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b 0
+  1796880457213128193 exec_create: /gns3/bin/busybox sh -c ([ -f "/xr-storage-shadow/disk1/.gns3_perms" ] && /gns3/bin/busybox grep "^#" "/xr-storage-sh
+  1796880457213564716 exec_start: /gns3/bin/busybox sh -c ([ -f "/xr-storage-shadow/disk1/.gns3_perms" ] && /gns3/bin/busybox grep "^#" "/xr-storage-sha
+  1796880457262667473 exec_die GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b 0
+  1796880457306408847 kill GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b <no value>
+  1796880457384004177 die GNS3.XRdControlPlane-1.dd462daa-522b-4732-815d-d2d7bfdcdd3b 137
+cleanup done

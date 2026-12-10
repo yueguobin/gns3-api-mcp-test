@@ -1,0 +1,9 @@
+setup: project=e8694dc9-3f1c-4db1-b7ab-8f56d0d30d82 port=5001
+首启 commit: hostname=在
+显式 stop: http=200 API阻塞=1.9s 容器={'status': 'exited', 'exit': '130', 'running': False}
+close: http=204 耗时=0.2s 容器=None
+open: http=200 耗时=0.1s 容器={'status': 'created', 'exit': '0', 'running': False}
+start: http=200 耗时=3.5s
+start+30s 容器={'status': 'exited', 'exit': '137', 'running': False}
+重启后登录 FAIL: ConnectionRefusedError(111, 'Connection refused')
+cleanup done

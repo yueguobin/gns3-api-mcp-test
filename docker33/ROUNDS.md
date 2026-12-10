@@ -85,6 +85,14 @@
 - **模板修复**：线上模板 extra_volumes 换成 shadow 版（env 不动：XR_FIRST_BOOT_CONFIG 首启种子 + storage 扛重启，组合正好）。存量节点 storage 从未写入，重建节点即受益。
 - **netmiko 直连补充要点**：stop 为同步调用（用户实测 ~10s 返回 200 且容器已 exited——XRd 停机 40s 级是 GNS3_STOP_TIMEOUT 宽限，非 API 等待）。
 
+## XRd 终局定案（12-10，整树挂载 ALL-GREEN 20/20）
+
+- **shadow 子目录修法被推翻（用户改模板整树挂载后全链验证）**：xrd_init 引导时把 `/xr-storage` 的符号链接替换为真实目录（单元实测：镜像里 `lrwxrwxrwx` → 引导后 `drwx`）→ XRd 持久化写入全落容器层 → 任何子目录挂载收不到数据（宿主侧仅 .gns3_perms，commit 后零增长）；容器层扛得住 plain restart（X08 假象）扛不住 close 的容器 destroy（X09 hostname 丢）。**唯一正解 = `extra_volumes: ["/xr-storage-shadow", "/xr-storage"]` 整树挂载**（.gns3a 作者本意 = 官方 compose 姿势 `xr-1:/xr-storage/`）。用户改模板后全链 **20/20 ALL-GREEN**。
+- **引导后 /xr-storage 体量实测**（单次引导，模板原生零手术节点）：config 520K（真配置 CIOC）/ disk1 24K / **log 22M**（syslog-ng 农场，继续涨）/ scratch 56K。log 代价缓解：Cisco 内建 `xrd_filecleanup.sh` + `XR_DISK_USAGE_LIMIT`（默认 6G）；停机态宿主侧清 log/scratch 安全（12-08 自愈实验已证，配置无损）。
+- **harness 侧定案**：①状态门控时序（每步 204/200 后轮询真实状态到目标态 + 落定缓冲，不 sleep 猜时机）；②console_type 禁止手术（docker_exec 原样，改 telnet 容器起不来——当日全部引导失败测试均跑在动过手术的节点上）；③netmiko cisco_xr_telnet 直连节点 console 端口（docker_exec console 同为 TCP telnet 语义，每连接新会话）；④close 前显式 API stop（close 内部 stop 走立即 kill 分支跳过优雅关机）；⑤X09 挂载断言改为模板驱动（不写死路径）。
+- **流程教训（当日三次栽坑）**：预抓状态全数过期（c2 容器名 / console 端口 / 模板假设）——每步动作后必须重取活状态；结论先标注实测/推断成色再出口；单元纪律 = 一次一个功能点（用户两次纠正后确立）。
+- **XRd 全生命周期终局**：增删改查契约（201/404 code 体系/409/未知属性静默丢弃）、plain-restart、关开环、XR commit 持久化（hostname 跨 close/open 存活）、四参数、六面残留审计零残留、全服零孤儿——ALL-GREEN。留证产物 out/run-20261210-152149-xrd。
+
 ## 留证项目（GNS3 服务器上）
 
 - `matrix33-dcheck-de1f = cb37e101`：de1f 轮证据（三活体：属主原生 + Fatal=0 + 噪音=0），**现存**

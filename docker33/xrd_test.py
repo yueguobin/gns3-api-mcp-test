@@ -6,14 +6,14 @@ matrix.py EXCLUDED 排除 XRd（SKIP_INIT NOS 不进通用 roster）；本脚本
 三环 + Phase E 契约要项 + 六面残留审计。复用 matrix.py 成熟件（api 错误信封、
 容器助手、合并语义、残留函数）——先探针定型再断言的原则不变。
 
-XR CLI 自动化通道定案（12-10，netmiko 全通 6/6，见 ROUNDS.md）：
-- 四死路封存：console login flush / xr_cli.sh -c 漏 bash / docker exec -i 纯管道
-  tty-infra 拒 / pty 桥接 login 前预灌 flush；
-- 正解=netmiko cisco_xr_telnet 直连 console 端口：本 harness 直连拨号走 telnet
-  语义，故 X02 顶层 PUT console_type=telnet（console_type 是节点顶层字段，
-  nested properties PUT 200 静默无效——GET 复核）。注意 server 侧 device 工具链
-  经 PR #3283（12-09 合并）已同时放行 telnet 与 docker_exec，"docker_exec 被拒"
-  的旧前提作废，telnet 化仅是本 harness 直连拨号的自身前提；
+XR CLI 自动化通道定案（12-10 用户纠正后口径）：
+- **console_type 必须保持模板原生 docker_exec，禁止任何手术**（改 telnet 容器
+  起不来；12-10 所有"重建容器引导失败/console 拒连"测试均跑在动过手术的节点上，
+  证据链作废）；
+- netmiko 不管 console_type：docker_exec console 同样以 TCP telnet 语义服务在
+  节点 console 端口上（server 侧每连接 spawn 新 xr_cli.sh 会话，登录 banner 每次
+  连接都有，不存在"banner 窗口"问题），netmiko cisco_xr_telnet 直连即可；
+- 每次连接=新会话=完整 login（admin/cisco）；
 - XR CLI 就绪实测 <48s；XR 24.4.1 commit 输出=时间戳行+新提示符（无
   "Commit complete" 字样），断言以 show-run 正控为准。
 
@@ -145,14 +145,13 @@ def main():
         pid = proj.get("project_id") if isinstance(proj, dict) else None
         chk("X01", "POST /projects -> 201 opened", st == 201 and bool(pid) and proj.get("status") == "opened", f"{st} {str(proj)[:140]}")
 
-        # X02 node + console_type telnet 化（顶层字段 PUT——nested properties 200 静默无效）
+        # X02 node（console_type 保持模板原生 docker_exec，禁止手术）
         st, node = M.api("POST", f"/projects/{pid}/templates/{tid}", {"x": 0, "y": 0})
         nid, name = node.get("node_id"), node.get("name")
-        st3, _ = M.api("PUT", f"/projects/{pid}/nodes/{nid}", {"console_type": "telnet"})
         st4, node4 = M.api("GET", f"/projects/{pid}/nodes/{nid}")
         ct = node4.get("console_type") if st4 == 200 else "?"
-        chk("X02", f"create node -> 201 stopped + console_type=telnet (PUT {st3}, GET {ct})",
-            st == 201 and bool(nid) and node.get("status") == "stopped" and st3 in (200, 201) and ct == "telnet",
+        chk("X02", f"create node -> 201 stopped + console_type 原样({ct})",
+            st == 201 and bool(nid) and node.get("status") == "stopped" and ct == tpl.get("console_type"),
             f"{st} {str(node)[:120]}")
 
         # X03 四参数合并 PUT（模板基线不顶掉——整属性替换教训）
@@ -225,32 +224,62 @@ def main():
         ck = params_checks(c)
         chk("X08b", f"plain-restart 后参数持久 {ck}", all(str(v).startswith("ok") for v in ck.values()), str(ck))
 
-        # X09 关开环：close→等停机落地→open→start→XR ready+配置+参数持久
-        # （教训：close 的 stop 对 XRd 要 40s 级且超时 SIGKILL——不等到 exited 就
-        # start 会被停机流程打死，X09 首跑 137 即此竞态）
-        st, _ = M.api("POST", f"/projects/{pid}/close")
-        closed = st == 204
-        stop_done, stop_secs = False, 0
-        t_s = time.time()
-        while time.time() - t_s < 90:
+        # X09 关开环（状态门控版）：显式优雅 stop（刷盘刚需——close 内部 stop 走
+        # 立即 kill 分支，跳过优雅关机=storage 不刷盘）→ close 等 project=closed
+        # 且容器 destroy → open 等 opened 且容器重建 → start。每步轮询真实状态到
+        # 目标态 + 落定缓冲，不 sleep 猜时机（close 对 docker 节点=destroy 容器、
+        # open=重建，docker_vm.py reset 链路定案）。
+        def wait_project(want, max_s=60):
+            end = time.time() + max_s
+            while time.time() < end:
+                stp, p = M.api("GET", f"/projects/{pid}")
+                if stp == 200 and p.get("status") == want:
+                    return True
+                time.sleep(2)
+            return False
+        st_stop, _ = M.api("POST", f"/projects/{pid}/nodes/{nid}/stop")
+        ok_stop = False
+        end = time.time() + 60
+        while time.time() < end:
             s = M.inspect_state(c)
-            if s and s["status"] == "exited":
-                stop_done, stop_secs = True, round(time.time() - t_s); break
-            time.sleep(3)
-        st2, _ = M.api("POST", f"/projects/{pid}/open")
-        st3, body3 = M.api("POST", f"/projects/{pid}/nodes/{nid}/start")
-        r = xr_ready(port, c, WARM_BOOT_MAX) if st3 in (200, 201) else {"ready": False, "why": f"start {st3}"}
+            stn, nn = M.api("GET", f"/projects/{pid}/nodes/{nid}")
+            if s and s["status"] == "exited" and nn.get("status") == "stopped":
+                ok_stop = True; break
+            time.sleep(2)
+        st_close, _ = M.api("POST", f"/projects/{pid}/close")
+        ok_closed = wait_project("closed")
+        ok_gone = False
+        end = time.time() + 60
+        while time.time() < end:
+            if M.container_of(name, pid) is None:
+                ok_gone = True; break
+            time.sleep(2)
+        time.sleep(4)
+        st_open, _ = M.api("POST", f"/projects/{pid}/open")
+        ok_opened = wait_project("opened")
+        ok_back = False
+        end = time.time() + 60
+        while time.time() < end:
+            if M.container_of(name, pid) is not None:
+                ok_back = True; break
+            time.sleep(2)
+        time.sleep(4)
+        st_start, _ = M.api("POST", f"/projects/{pid}/nodes/{nid}/start")
+        stn, nn = M.api("GET", f"/projects/{pid}/nodes/{nid}")
+        port = nn.get("console") or port   # 重建后刷新 console 端口（实测不变，防御性刷新）
+        r = xr_ready(port, c, WARM_BOOT_MAX) if st_start in (200, 201) else {"ready": False, "why": f"start {st_start}"}
         rc4, out4 = xr_cli(port, ["show running-config"], timeout=120)
         persist = bool(re.search(rf"^hostname {HOSTNAME}\s*$", out4, re.M))
         ck = params_checks(c)
-        mounts_ok = {m["Destination"] for m in M.mounts(c)} >= {M.TEST_EV, "/xr-storage/config", "/xr-storage/disk1", M.TEST_CFG_TARGET}
+        mounts_ok = {m["Destination"] for m in M.mounts(c)} >= (set(tpl.get("extra_volumes") or []) | {M.TEST_EV, M.TEST_CFG_TARGET})
+        gates = f"stop={ok_stop} closed={ok_closed}/{st_close} gone={ok_gone} opened={ok_opened}/{st_open} back={ok_back} start={st_start}"
         fail_bits = r.get("why", "")
         if r.get("tail"):
             fail_bits += f" tail={r['tail'][:150]}"
-        if not (closed and st2 == 200 and r["ready"] and persist and mounts_ok and all(str(v).startswith("ok") for v in ck.values())):
-            fail_bits = (fail_bits + f" persist={persist} mounts_ok={mounts_ok} {str(ck)[:100]}").strip()
-        chk("X09", f"关开环 XR ready+配置+参数+挂载全持久 (close={closed}, stop落地={stop_done}/{stop_secs}s, {r.get('secs','?')}s)",
-            closed and st2 == 200 and r["ready"] and persist and mounts_ok and all(str(v).startswith("ok") for v in ck.values()),
+        fail_bits = (fail_bits + f" {gates} persist={persist} mounts_ok={mounts_ok} {str(ck)[:80]}").strip()
+        chk("X09", f"关开环(状态门控) XR ready+配置+参数+挂载全持久 ({gates}, {r.get('secs','?')}s)",
+            ok_stop and ok_closed and ok_gone and ok_opened and ok_back and st_start in (200, 201)
+            and r["ready"] and persist and mounts_ok and all(str(v).startswith("ok") for v in ck.values()),
             fail_bits)
 
         # X10 运行态删节点

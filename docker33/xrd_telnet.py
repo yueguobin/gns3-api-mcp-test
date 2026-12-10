@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """XRd telnet 连接类：回车探测登录（仿 gns3-server custom_netmiko/vpcs_telnet.py）。
 
+【12-10 用户纠正：历史实验件，正式口径禁用】此类的使用前提是节点 console_type
+被手术成 telnet——而 XRd 模板必须保持原生 docker_exec（改 telnet 容器起不来）。
+正式口径 = 模板原样 + netmiko cisco_xr_telnet 直连 console 端口（docker_exec
+console 同样以 TCP telnet 语义服务，每连接新会话）。保留本文件仅为记录调查过程。
+
+
 console 语义（12-10 单元 1 实测定案）：telnet console 是"不喂不出"的直播流——
 不敲回车 tty 无任何输出；banner 印完即入历史，晚连接者一无所见。
 netmiko 标准 telnet_login 静等 Username: 模式 → 静默 console 上必死。

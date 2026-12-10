@@ -1,0 +1,17 @@
+setup: project=87c86df1-25cb-4a8f-a50b-86ea32b2dc80 port=5001 容器=GNS3.XRdControlPlane-1.87c86df1-25cb-4a8f-a50b-86ea32b2dc80
+首启 XR ready: True
+commit: hostname=在
+
+== stop：node=stopped 且 容器 exited ==
+  stop 落地=True 耗时=1.9s
+== close：project=closed 且 容器消失 ==
+  close http=204 project=closed=True 容器消失=True 耗时=0.2s
+== open：project=opened 且 重建容器出现 ==
+  open http=200 project=opened=True 容器=GNS3.XRdControlPlane-1.87c86df1-25cb-4a8f-a50b-86ea32b2dc80({'status': 'created', 'exit': '0', 'running': False}) 耗时=0.2s
+== start：node=started → 容器 running → XR CLI ==
+  start http=200 node=started 容器={'status': 'running', 'exit': '0', 'running': True} 耗时=3.5s
+  XR CLI 就绪=False
+
+== 终态验证 ==
+  登录 FAIL: ConnectionRefusedError(111, 'Connection refused')
+cleanup done
