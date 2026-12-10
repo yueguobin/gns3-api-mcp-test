@@ -1,0 +1,14 @@
+[
+ {
+  "ref": "T1",
+  "check": "项目+节点+四参数 PUT 落位 (nested) console_type 原样(docker_exec)",
+  "ok": true,
+  "got": "201/201 {'compute_id': 'local', 'name': 'SRLinux-1', 'node_type': 'docker', 'node_id': '0aef8c41-13c7-40c0-b74d-3881d6c9b5e3', '"
+ },
+ {
+  "ref": "T2",
+  "check": "netmiko 登录失败（540s 超时）",
+  "ok": false,
+  "got": ""
+ }
+]

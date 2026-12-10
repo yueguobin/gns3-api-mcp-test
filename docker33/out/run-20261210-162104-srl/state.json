@@ -1,0 +1,122 @@
+[
+ {
+  "ref": "S01",
+  "check": "POST /projects -> 201 opened",
+  "ok": true,
+  "got": "201 {'name': 'matrix33-srl-162104', 'project_id': 'c2f53fb4-0bb1-4aec-afcd-7667307b09cf', 'path': '/home/yueguobin/GNS3/projects/c2f53fb4-0bb1-4"
+ },
+ {
+  "ref": "S02",
+  "check": "create node -> 201 stopped + console_type 原样(docker_exec)",
+  "ok": true,
+  "got": "201 {'compute_id': 'local', 'name': 'SRLinux-1', 'node_type': 'docker', 'node_id': '8425144b-6192-45cc-a00a-b2d7cf3a57e5', '"
+ },
+ {
+  "ref": "S03",
+  "check": "四参数 PUT 落位 (nested)",
+  "ok": true,
+  "got": "verify failed"
+ },
+ {
+  "ref": "S04",
+  "check": "首启 sr_cli ready (14s, Hostname=srlinux)",
+  "ok": true,
+  "got": ""
+ },
+ {
+  "ref": "S05",
+  "check": "四参数容器内+宿主侧核查 {'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok', 'ev_host': 'ok', 'cfg_host': 'ok', 'srl_mounts': ['/etc/opt/srlinux', '/var/log/srlinux', '/opt/srlinux/appmgr']}",
+  "ok": true,
+  "got": "{'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok', 'ev_host': 'ok', 'cfg_host': 'ok', 'srl_mounts': ['/etc/opt/srlinux', '/var/log/srlinux', '/opt/srlinux/appmgr']}"
+ },
+ {
+  "ref": "S05b",
+  "check": "extra_hosts: env=127.0.1.1\tadvhost33.local /etc/hosts=NO-ENTRY HostConfig=null",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "ref": "S05c",
+  "check": "容器 Privileged=true（模板字段 null=appliance/服务端侧补）",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "ref": "S05d",
+  "check": ".gns3_perms /hostvol 前缀扫描: 零命中",
+  "ok": true,
+  "obs": ""
+ },
+ {
+  "ref": "S06",
+  "check": "commit save 定案 hostname=srl33（state 正控+宿主 config.json 载体）",
+  "ok": true,
+  "got": "commit_out=m\n\u001b[0mA:root@srlinux#\u001b[15D\u001b[0m\n\u001b[J\u001b[?7h\u001b[0m\u001b[?12l\u001b[?25h\u001b[?2004l\u001b[6n\u001b[?2004h\u001b[?25l\u001b[0m\u001b[?7l\u001b[0m\u001b[J\u001b[0m\n\u001b[0m--{ running }--[  ]--\u001b[0m\n\u001b[0mA:root@srl33#\u001b[13D\u001b[14C\u001b[?7h\u001b[0m\u001b[?12l\u001b[?25h state=%% info from state /system name\n\u001b[?25l\u001b[?7l\u001b[A\u001b[14D\u001b"
+ },
+ {
+  "ref": "S07",
+  "check": "运行态 extra_configs PUT -> 409 compute_conflict",
+  "ok": true,
+  "got": "409 {'message': '\"SRLinux-1\" must be stopped to change extra_configs: the container is recreated and changes made inside it are lost', 'code': 'compute_conflict'}"
+ },
+ {
+  "ref": "S08",
+  "check": "plain-restart sr_cli ready+hostname 持久 (stop exit=143, 驻留=True, 14s)",
+  "ok": true,
+  "got": "persist=True %% info from state /system name\n\u001b[?25l\u001b[?7l\u001b[A\u001b[14D\u001b[0m--{ running }--[  ]--\u001b[0m\n\u001b[0mA:root@srl33# i"
+ },
+ {
+  "ref": "S08b",
+  "check": "plain-restart 后参数持久 {'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'}",
+  "ok": true,
+  "got": "{'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'}"
+ },
+ {
+  "ref": "S09",
+  "check": "关开环(状态门控) sr_cli ready+配置+参数+挂载全持久 (stop=True closed=True/204 gone=True opened=True/200 back=True start=200, 14s)",
+  "ok": true,
+  "got": "stop=True closed=True/204 gone=True opened=True/200 back=True start=200 persist=True mounts_ok=True {'env': 'ok', 'extra_configs': 'ok', 'extra_volumes': 'ok'}"
+ },
+ {
+  "ref": "S10",
+  "check": "DELETE 运行态节点 -> 204 空体; 容器+目录摘除",
+  "ok": true,
+  "got": "204 body=None removed=True dir=?"
+ },
+ {
+  "ref": "S11",
+  "check": "GET/DELETE/start 已删节点 -> 404 node_not_found",
+  "ok": true,
+  "got": "GET:404/node_not_found DELETE:404/node_not_found POST/start:404/node_not_found"
+ },
+ {
+  "ref": "S12",
+  "check": "DELETE project -> 204 空体",
+  "ok": true,
+  "got": "204 None"
+ },
+ {
+  "ref": "S13",
+  "check": "GET/DELETE 已删 + DELETE 不存在项目 -> 404 project_not_found",
+  "ok": true,
+  "got": "GET:404/project_not_found DELETE:404/project_not_found DELETE:404/project_not_found"
+ },
+ {
+  "ref": "S14",
+  "check": "残留六面即时审计 {'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}",
+  "ok": true,
+  "got": "{'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}"
+ },
+ {
+  "ref": "S14b",
+  "check": "残留六面延迟 15s 复查 {'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}",
+  "ok": true,
+  "got": "{'tree': 0, 'tree_hits': [], 'global_dir': 0, 'db': '0(3.1)', 'vols': [], 'containers': []}"
+ },
+ {
+  "ref": "S15",
+  "check": "全服孤儿扫描（容器/目录）零孤儿",
+  "ok": true,
+  "got": "[]"
+ }
+]

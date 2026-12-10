@@ -10,6 +10,8 @@
 | 12-09 3.1.0a8 全量四阶段轮 (run-224838) | 同上，首次 AB+C+D+**E** 全链（31 模板口径，EXCLUDED 不变） | **AB 31/31、C 31/31、D 2/2 全 PASS；E 25/26——唯一 FAIL=P26 harness 解析 bug**（节点名带点：`Jupyter2.7-1` 的容器名 `GNS3.Jupyter2.7-1.<uuid>` split(".")[2] 取到 `7-1` 误判孤儿；rsplit 取末段修复，standalone 复跑 26/26 ALL-GREEN）；**服务器侧零真孤儿**（容器/项目/目录三查全净）；cleanup 204 静默 | out/run-20261209-224838、full-run-310a8-full-*.log |
 | 12-09 3.1.0a8 全量五阶段轮 (run-230102) | 同上，**D 扩为 D1+D2**：D1 牺牲节点门不变 + **D2 逐模板 plain-restart 扫描**（复用 C 阶段节点，带 AB 参数+历经关开环，每只 stop→start，HTTP 200+容器活，settle 封顶 30s 就绪性归 C） | **AB 31/31、C 31/31、D1 2/2、D2 31/31、E 26/26 全绿零 FAIL**——E2 已修后同会话 plain-restart 对全部 31 模板无幺蛾子；cleanup 204 静默 | out/run-20261209-230102、full-run-310a8-D2-*.log、state_d2.json |
 | 12-09 XRd 单独轮 (run-231859/233611，**挂起待续**) | XRd Control Plane（EXCLUDED 外单独口径）：新增 `xrd_test.py` 17 项 X01–X15（四参数+**XR commit 持久化标的** hostname xrd33+stop/关开/plain-restart 三环+契约+六面残留） | **探针通道未通，不出总账**：XR CLI 自动化四死路全实锤（见下节）；**通道无关项两轮全绿**：X03 四参数 nested 落位、X05 全 ok（含 xr-storage/config+disk1 挂载）、X07 运行态 PUT→409 compute_conflict、X05b extra_hosts 惰性 12-08 复刻、X05c Privileged=true、X05d 零 /hostvol；用户定策**转 netmiko**（telnet 化实证待做） | out/run-20261209-231859-xrd、run-20261209-233611-xrd、full-run-xrd-*.log |
+| 12-10 XRd 终局轮 (run-152149-xrd) | 整树挂载修法（extra_volumes=["/xr-storage-shadow","/xr-storage"]）+ xrd_test.py 20 项 | **ALL-GREEN 20/20**：hostname 跨 close/open 存活、状态门控时序、六面残留零残留、全服零孤儿 | out/run-20261210-152149-xrd |
+| 12-10 SRLinux 单独轮 (run-161739-srl-cli + run-162104-srl) | SRLinux（EXCLUDED 外单独口径）：新增 `srl_cli_test.py` T1–T6 通道单元 + `srl_test.py` 20 项 S01–S15（四参数 + **commit save 持久化标的** hostname srl33 → /etc/opt/srlinux/config.json 整树 bind + stop/关开/plain-restart 三环 + 契约 + 六面残留） | **通道单元 7/7 + 全链 20/20 一次 ALL-GREEN**：首启 CLI 可拨 14s、stop exit=143 优雅、commit save 宿主侧 config.json 写穿零 split-brain、关开环 hostname 存活、六面残留零残留、全服零孤儿 | out/run-20261210-161739-srl-cli、run-20261210-162104-srl |
 
 ## musl 轮定案（12-08）
 
@@ -98,3 +100,17 @@
 - `matrix33-dcheck-de1f = cb37e101`：de1f 轮证据（三活体：属主原生 + Fatal=0 + 噪音=0），**现存**
 - `matrix33-dcheck-b1b0 = 2a0ea8c9`：b1b0 轮证据（NFS 关开环复活 + 三活体），项目现存；节点容器历经 15:30 前后重部署状态不确定
 - musl 轮留证（226a97f6 / ad2ff34d）与全量轮项目 400ca658：作者 12:26–12:41 重部署时统一清空；对应证据以 `out/` 产物与本文件为准
+
+## SRLinux 单独轮定案（12-10，通道单元 + 全链一次全绿）
+
+- **测试件**：`srl_cli_test.py`（T1–T6 通道单元，项目保留）先行 → `srl_test.py`（S01–S15，20 断言）全链，单元纪律（通道先通再上全链）照 XRd 先例执行——本轮通道三坑全部由单元先行抓出，全链首跑即 ALL-GREEN。
+- **通道定案（netmiko gns3_srl_telnet = NokiaSrosTelnet 最小子类）**：
+  - ①模板 `netmiko_device_type: nokia_sros_telnet` **实测可用**（用户指正后实证）：SR OS 驱动能拨 SR Linux，因为两者共享 `A:...#` 提示符形态；其 session_preparation 发的 SR OS 系 environment 命令（`environment console width 512` 等）在 sr_cli 上 Unknown token，纯噪音无害。
+  - ②**唯一必要改动 = telnet_login 终结符放宽**：BaseConnection 默认 `pri_prompt_terminator=r"#\s*$"` 行尾锚定，而 sr_cli prompt 尾巴永远跟着 ANSI 转义（`A:root@srlinux#\x1b[15D...`）→ 20 轮耗尽 → `NetmikoAuthenticationException("Login failed")`。修法 = 子类改 `#[^\n]*$`（[^\n]* 吃同行 ANSI）。**教训：修复前的偶通有记录在案 = run-154500-srl-cli（用户手跑，T2 登录 4s PASS 后 run 中断无 state.json）——TCP 分块运气，不可复现的通过不是通过。**
+  - ③docker_exec console 服务端语义（vendor_docker_vm.py `_LazyExecTelnetServer` 源码定案）：exec(GNS3_CONSOLE_CMD=sr_cli) **首连接才拉起**、全客户端**广播共享一个 sr_cli 会话**（与 XRd 的每连接新会话不同！）；CLI 退出（quit/300s idle 登出）后 exec 死亡，**下一连接重建全新 exec**。跨连接共享 candidate 状态=同源；多轮探针把会话状态污染后，静置等 idle 登出即可重置。
+  - ④console_type 保持 docker_exec 原样禁手术（XRd 终局口径同款）。
+- **schema 定案（v26.7.1-554，build g78ed635f70a）**：hostname 叶子在 **`/system/name/host-name`**（tree /system 实证 `+-- name → domain-name/host-name`）；`hostname`/`host-name` 直挂 /system 根均 Unknown token（错词枚举列表里连 host* 都没有）。candidate 进入态 pwc=`[ system ]`（factory 期形态），绝对路径命令（`/system {`）免疫；首次 commit 后 [FACTORY] 横幅消失。skill 里 88 天前的配置模板没碰过 hostname，此路径为本轮新定案。
+- **commit save 回显契约**：`Saved current running configuration as initial (startup) configuration '/etc/opt/srlinux/config.json'` + `All changes have been committed. Leaving candidate mode.`，prompt 当场变新 hostname（`A:root@srl33#`）。正控三查 = `info from state /system name`（`/system/name` 斜杠路径在 info 命令上被拒、**空格分隔 `/system name` 和 `system name` 均可**）+ prompt + 宿主侧 config.json。
+- **持久化载体零 split-brain**：模板 extra_volumes 整树挂 `/etc/opt/srlinux` → commit save 后宿主侧 `project-files/docker/<nid>/etc/opt/srlinux/config.json` 直接含 `"host-name": "srl33"`——与 XRd（符号链接被引导换成真目录 → 必须整树挂）不同，SRL 无引导期目录替换戏法，模板原生整树挂载即正解。
+- **全链 20/20 与 XRd 的差异点**：①stop exit=**143**（优雅 SIGTERM）vs XRd 137 SIGKILL——SRL 对 plain stop 天然优雅，XRd 的"close 前显式 stop 刷盘"刚需对 SRL 保守沿用（S09 显式 stop 仍保留）；②首启 CLI 可拨 **14s**（XRd 48s）温启 14s；③extra_hosts 惰性（env 死信 + /etc/hosts 无条目 + HostConfig=null）与 Privileged=true（模板 null 服务端补）与 XRd 同款复刻；④六面残留零残留、全服零孤儿。
+- **留证**：通道项目 `matrix33-srl-cli-161739 = b3e6fad4-8254-4996-b35d-075ae0ec3431`（console 5001，hostname srl33 已 commit）保留；全链项目跑完自动删净。另存用户手建项目 `matrix33-srl-cli-154500 = 7af2518d`（SRLinux-1 运行中，console 5000，本轮调查期间多次作探针靶），处置待用户定。

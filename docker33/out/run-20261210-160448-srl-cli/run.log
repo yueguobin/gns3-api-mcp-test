@@ -1,0 +1,29 @@
+[T ] PASS  T1  项目+节点+四参数 PUT 落位 (nested) console_type 原样(docker_exec)
+start http=200 console_port=5001 container=GNS3.SRLinux-1.b3e72521-c524-4c33-9b62-c0f04b79fe06
+  boot-wait 11s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 38s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 64s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 91s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 117s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 144s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 170s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 197s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 223s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 250s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 276s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 303s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 329s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 356s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 382s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 409s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 435s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 462s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 489s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 515s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+  boot-wait 542s: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+[T ] FAIL  T2  netmiko 登录失败（540s 超时）  got: NetmikoAuthenticationException('Login failed: 127.0.0.1')
+
+============================================================
+SRL CLI(netmiko) verdict: 1 FAIL / 2 checks
+project 保留供 WebUI 复核: b3e72521-c524-4c33-9b62-c0f04b79fe06
+artifacts: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261210-160448-srl-cli

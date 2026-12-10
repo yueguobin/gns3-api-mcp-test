@@ -1,0 +1,3 @@
+[T ] PASS  T1  项目+节点+四参数 PUT 落位 (nested) console_type 原样(docker_exec)
+start http=200 console_port=5000 container=GNS3.SRLinux-1.7af2518d-8609-49c4-a4a5-e3080db05f80
+[T ] PASS  T2  netmiko gns3_srl_telnet 登录成功 (4s)

@@ -1,0 +1,23 @@
+[T ] PASS  T1  项目+节点+四参数 PUT 落位 (nested) console_type 原样(docker_exec)
+start http=200 console_port=5000 container=GNS3.SRLinux-1.8441f296-ae86-4813-93ce-7a706aec7048
+  boot-wait 21s: dial/login fail
+  boot-wait 58s: dial/login fail
+  boot-wait 94s: dial/login fail
+  boot-wait 131s: dial/login fail
+  boot-wait 167s: dial/login fail
+  boot-wait 204s: dial/login fail
+  boot-wait 240s: dial/login fail
+  boot-wait 277s: dial/login fail
+  boot-wait 313s: dial/login fail
+  boot-wait 350s: dial/login fail
+  boot-wait 386s: dial/login fail
+  boot-wait 423s: dial/login fail
+  boot-wait 459s: dial/login fail
+  boot-wait 496s: dial/login fail
+  boot-wait 532s: dial/login fail
+[T ] FAIL  T2  netmiko 登录失败（540s 超时）  got: 
+
+============================================================
+SRL CLI(netmiko) verdict: 1 FAIL / 2 checks
+project 保留供 WebUI 复核: 8441f296-ae86-4813-93ce-7a706aec7048
+artifacts: /home/yueguobin/myCode/GNS3/gns3-api-mcp-test/docker33/out/run-20261210-153420-srl-cli

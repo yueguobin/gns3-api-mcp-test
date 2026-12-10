@@ -1,0 +1,14 @@
+[
+ {
+  "ref": "T1",
+  "check": "项目+节点+四参数 PUT 落位 (nested) console_type 原样(docker_exec)",
+  "ok": true,
+  "got": "201/201 {'compute_id': 'local', 'name': 'SRLinux-1', 'node_type': 'docker', 'node_id': '79c0336e-e4ce-4b1d-9ab3-b598eb86e19d', '"
+ },
+ {
+  "ref": "T2",
+  "check": "netmiko 登录失败（540s 超时）",
+  "ok": false,
+  "got": "NetmikoAuthenticationException('Login failed: 127.0.0.1')"
+ }
+]
