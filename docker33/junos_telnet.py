@@ -252,8 +252,20 @@ class GNS3JuniperTelnet(JuniperBase):
         # Password: prompt goes unanswered.
         deadline = time.monotonic() + 240
         password_sent = False
+        # Explicit poll pacing: netmiko 4.x normalizes delay_factor (a
+        # passed 1.0 becomes 0.1 internally), which collapsed the old
+        # ``sleep(0.5 * delay_factor)`` to a 50 ms cadence and a ~5 s
+        # total window — far too short for the cold-idle console path.
+        # A fresh docker_exec attach delivers only qemu telnet
+        # negotiation bytes (no scrollback replay), and the getty can
+        # take tens of seconds to answer a poke with a fresh
+        # ``re0 login:`` line (measured 10-40 s). The iteration budget
+        # is therefore derived from the wall-clock deadline, not from
+        # the caller's loop count.
+        poll_interval = 0.5
+        loop_budget = max(max_loops, int((deadline - time.monotonic()) / poll_interval))
 
-        for _ in range(max_loops):
+        for _ in range(loop_budget):
             if time.monotonic() > deadline:
                 break
             try:
@@ -298,7 +310,7 @@ class GNS3JuniperTelnet(JuniperBase):
                 # Poke the console so a quiet bootstrap prompt shows up.
                 self.write_channel(self.RETURN)
 
-            time.sleep(0.5 * delay_factor)
+            time.sleep(poll_interval)
 
         msg = f"Login failed (no prompt detected): {self.host}"
         raise NetmikoAuthenticationException(msg)
