@@ -203,14 +203,20 @@ def main():
         ck["srl_mounts"] = hk["srl_mounts"]
         chk("S05", f"四参数容器内+宿主侧核查 {ck}", all(str(v).startswith("ok") for k, v in ck.items() if k != "srl_mounts"), str(ck))
 
-        # S05b extra_hosts 惰性观察（SKIP_INIT 先例，用户裁定记录不判）
-        rc, o, _ = M.shell_probe(c, "printenv GNS3_EXTRA_HOSTS || echo MISSING")
-        env_got = o[:60]
-        rc, o, _ = M.shell_probe(c, "grep advhost33 /etc/hosts || echo NO-ENTRY")
-        hosts_got = o[:60]
-        rc, o = M.sh(["docker", "inspect", "-f", "{{json .HostConfig.ExtraHosts}}", c])
-        hc_got = o[:60]
-        obs("S05b", f"extra_hosts: env={env_got} /etc/hosts={hosts_got} HostConfig={hc_got}", "")
+        # S05b extra_hosts（12-11 server 修复 cd5f551d0 起升级为断言）：skip_init
+        # 容器的 /etc/hosts 由 server 代写并 bind（NetworkDisabled 下 Docker 不
+        # 生成该文件）——旧"惰性"定案作废；env GNS3_EXTRA_HOSTS 在 skip_init 下
+        # 仍是死信（init.sh 跳过），权威机制=bind
+        hb = next((m for m in M.mounts(c) if m.get("Destination") == "/etc/hosts"), None)
+        rc, o, _ = M.shell_probe(c, "cat /etc/hosts 2>/dev/null || echo NO-FILE")
+        inside_ok = ("advhost33.local" in o and "# GNS3_EXTRA_HOSTS_START" in o and "localhost" in o)
+        hsrc = (hb or {}).get("Source")
+        rc2, o2 = M.sh(["cat", hsrc]) if hsrc else (1, "")
+        src_ok = bool(hsrc) and "advhost33.local" in o2 and "# GNS3_EXTRA_HOSTS_START" in o2
+        rc, ohc = M.sh(["docker", "inspect", "-f", "{{json .HostConfig.ExtraHosts}}", c])
+        chk("S05b", f"extra_hosts skip_init 三面生效 bind={bool(hb)} inside={inside_ok} hostside={src_ok}（HostConfig={ohc[:40]} 恒 null=旁证）",
+            bool(hb) and inside_ok and src_ok,
+            f"inside={o[:100]!r} src={o2[:100]!r}")
         rc, o = M.sh(["docker", "inspect", "-f", "{{.HostConfig.Privileged}}", c])
         obs("S05c", f"容器 Privileged={o}（模板字段 null=appliance/服务端侧补）", "")
         hits = [m["Destination"] for m in M.mounts(c)

@@ -18,8 +18,11 @@ XR CLI 自动化通道定案（12-10 用户纠正后口径）：
   "Commit complete" 字样），断言以 show-run 正控为准。
 
 12-08 XRd 轮先例（知识入库）：
-- extra_hosts 在 SKIP_INIT 模板上惰性（init.sh 不包裹=env 死信），用户裁定为记录
-  项不判 FAIL——X05b 只做观察比对；
+- extra_hosts 曾在 SKIP_INIT 模板上惰性（12-08 定案：init.sh 不包裹=env 死信，
+  当时用户裁定记录不判）；12-11 server 修复 cd5f551d0
+  （vendor_docker_vm._skip_init_hosts_content：server 代写 hosts 行 + extra
+  条目 bind /etc/hosts）后定案作废，X05b 升级为三面断言（bind/容器内/宿主侧），
+  12-12 聚焦探针（extra_hosts_test.py）XRd/SRLinux/cJunos 三模板全绿；
 - /xr-storage/config|disk1 是模板 extra_volumes（宿主 bind），容器重建不丢；
   首启种子（firstboot.cfg, admin/cisco）仅在 XR config storage 为空时生效。
 """
@@ -179,14 +182,20 @@ def main():
         ck["xr_storage_mounts"] = hk["xr_storage_mounted"]
         chk("X05", f"四参数容器内+宿主侧核查 {ck}", all(str(v).startswith("ok") for k, v in ck.items() if k != "xr_storage_mounts"), str(ck))
 
-        # X05b extra_hosts 惰性观察（SKIP_INIT 先例，用户裁定记录不判）
-        rc, o, _ = M.shell_probe(c, "printenv GNS3_EXTRA_HOSTS || echo MISSING")
-        env_got = o[:60]
-        rc, o, _ = M.shell_probe(c, "grep advhost33 /etc/hosts || echo NO-ENTRY")
-        hosts_got = o[:60]
-        rc, o = M.sh(["docker", "inspect", "-f", "{{json .HostConfig.ExtraHosts}}", c])
-        hc_got = o[:60]
-        obs("X05b", f"extra_hosts: env={env_got} /etc/hosts={hosts_got} HostConfig={hc_got}", "")
+        # X05b extra_hosts（12-11 server 修复 cd5f551d0 起升级为断言）：skip_init
+        # 容器的 /etc/hosts 由 server 代写并 bind（NetworkDisabled 下 Docker 不
+        # 生成该文件，buildah 镜像空文件）——旧"惰性"定案作废；env
+        # GNS3_EXTRA_HOSTS 在 skip_init 下仍是死信（init.sh 跳过），权威机制=bind
+        hb = next((m for m in M.mounts(c) if m.get("Destination") == "/etc/hosts"), None)
+        rc, o, _ = M.shell_probe(c, "cat /etc/hosts 2>/dev/null || echo NO-FILE")
+        inside_ok = ("advhost33.local" in o and "# GNS3_EXTRA_HOSTS_START" in o and "localhost" in o)
+        hsrc = (hb or {}).get("Source")
+        rc2, o2 = M.sh(["cat", hsrc]) if hsrc else (1, "")
+        src_ok = bool(hsrc) and "advhost33.local" in o2 and "# GNS3_EXTRA_HOSTS_START" in o2
+        rc, ohc = M.sh(["docker", "inspect", "-f", "{{json .HostConfig.ExtraHosts}}", c])
+        chk("X05b", f"extra_hosts skip_init 三面生效 bind={bool(hb)} inside={inside_ok} hostside={src_ok}（HostConfig={ohc[:40]} 恒 null=旁证）",
+            bool(hb) and inside_ok and src_ok,
+            f"inside={o[:100]!r} src={o2[:100]!r}")
         # 特权与 perms 旁证
         rc, o = M.sh(["docker", "inspect", "-f", "{{.HostConfig.Privileged}}", c])
         obs("X05c", f"容器 Privileged={o}（模板字段 null=appliance/服务端侧补）", "")
