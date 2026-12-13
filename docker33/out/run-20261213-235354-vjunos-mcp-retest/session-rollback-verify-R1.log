@@ -1,0 +1,93 @@
+
+root@R1:~ # 
+root@R1:~ # 
+root@R1:~ # 
+root@R1:~ # 
+root@R1:~ # 
+root@R1:~ # 
+root@R1:~ # 
+root@R1:~ # cli
+set cli screen-width 511
+
+root@R1> 
+
+root@R1> set cli screen-width 511 
+Screen width set to 511
+
+root@R1> 
+
+root@R1> set cli complete-on-space off 
+Disabling complete-on-space
+
+root@R1> 
+
+root@R1> set cli screen-length 0 
+Screen length set to 0
+
+root@R1> 
+
+root@R1> 
+
+root@R1> 
+
+root@R1> 
+
+root@R1> 
+
+root@R1> run
+         ^
+unknown command.
+
+root@R1> run   show
+         ^
+unknown command.
+
+root@R1> runshow   system
+         ^
+unknown command.
+
+root@R1> runshowsystem   commit
+         ^
+unknown command.
+
+root@R1> runshowsystemcommit   |
+         ^
+unknown command.
+
+root@R1> runshowsystemcommit|   head
+         ^
+unknown command.
+
+root@R1> runshowsystemcommit|head   3
+         ^
+unknown command.
+
+root@R1> 
+
+root@R1> run
+         ^
+unknown command.
+
+root@R1> run   show
+         ^
+unknown command.
+
+root@R1> runshow   configuration
+         ^
+unknown command.
+
+root@R1> runshowconfiguration   system
+         ^
+unknown command.
+
+root@R1> runshowconfigurationsystem   host-name
+         ^
+unknown command.
+
+root@R1> 
+
+root@R1> 
+
+root@R1> 
+
+root@R1> 

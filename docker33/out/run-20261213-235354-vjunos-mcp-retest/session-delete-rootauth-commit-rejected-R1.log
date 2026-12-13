@@ -1,0 +1,121 @@
+
+root@R1:~ # 
+root@R1:~ # 
+root@R1:~ # 
+root@R1:~ # 
+
+
+root@R1:~ # 
+root@R1:~ # 
+root@R1:~ # 
+root@R1:~ # cli
+root@R1> 
+
+root@R1> set cli screen-width 511 
+Screen width set to 511
+
+root@R1> 
+
+
+
+root@R1> set cli complete-on-space off 
+Disabling complete-on-space
+
+root@R1> 
+
+root@R1> set cli screen-length 0 
+Screen length set to 0
+
+root@R1> 
+
+root@R1> 
+
+
+root@R1> 
+
+root@R1> 
+
+root@R1> 
+
+root@R1> configure 
+Entering configuration mode
+The configuration has been changed but not committed
+
+[edit]
+root@R1# 
+
+[edit]
+root@R1# delete system host-name 
+warning: statement not found
+
+[edit]
+root@R1# 
+
+[edit]
+root@R1# delete system root-authentication 
+warning: statement not found
+
+[edit]
+root@R1# 
+
+[edit]
+root@R1# commit 
+[edit]
+  'system'
+    Missing mandatory statement: 'root-authentication'
+error: commit failed: (missing mandatory statements)
+
+[edit]
+root@R1# 
+
+[edit]
+root@R1# top 
+warning: already at top of configuration; use 'exit' to exit
+
+[edit]
+root@R1# 
+
+[edit]
+root@R1# exit 
+The configuration has been changed but not committed
+Exit with uncommitted changes? [yes,no] (yes) 
+
+Exiting configuration mode
+
+root@R1>                                                                                
+Auto Image Upgrade: No DHCP Client in bound state, reset all DHCP clients                                                                               
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+show configuration system 
+host-name R1;
+root-authentication {
+    encrypted-password "$6$gns3root$Yx8LdyJuwu2O4PfdvukcfXo2QeHRvthhIEbSd8e0Y//Aemwra8rt7ncWZ5orsrk8cJTe/lP9w7s3kcqtxQzpH/"; ## SECRET-DATA
+}
+syslog {
+    file interactive-commands {
+        interactive-commands any;
+    }
+    file messages {
+        any notice;
+        authorization info;
+    }
+}
+processes {
+    dhcp-service {
+        traceoptions {
+            file dhcp_logfile size 10m;
+            level all;
+            flag packet;
+        }
+    }
+}
+
+root@R1> 
+
+root@R1> 
+
+root@R1> 
+
+root@R1> 

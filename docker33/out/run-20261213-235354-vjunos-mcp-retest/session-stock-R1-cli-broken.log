@@ -1,0 +1,24 @@
+
+
+FreeBSD/amd64 (Amnesiac) (ttyu0)
+
+login: root
+Password:
+Last login: Sun Dec 13 15:22:01 on ttyu0
+
+--- JUNOS 26.2R1.7 Kernel 64-bit  JNPR-15.0-20260518.25fe30f_buil
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # cli
+ld-elf32.so.1: Shared object "libddl-access.so.1" not found, required by "cli"
+root@:~ # 
+root@:~ # set cli screen-width 511
+set: Variable name must contain alphanumeric characters.
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # 
