@@ -1,0 +1,106 @@
+
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> cli
+          ^
+unknown command.
+
+root@SW2> 
+
+root@SW2> set cli screen-width 511 
+Screen width set to 511
+
+root@SW2> 
+
+root@SW2> set cli complete-on-space off 
+Disabling complete-on-space
+
+root@SW2> 
+
+root@SW2> set cli screen-length 0 
+Screen length set to 0
+
+root@SW2> 
+
+root@SW2> 
+
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+
+root@SW2> 
+
+root@SW2> configure 
+Entering configuration mode
+
+[edit]
+root@SW2# 
+
+[edit]
+root@SW2# 
+
+
+[edit]
+root@SW2# 
+
+[edit]
+root@SW2# set protocols rstp 
+
+[edit]
+root@SW2# 
+
+[edit]
+root@SW2# show protocols rstp 
+
+[edit]
+root@SW2# 
+
+[edit]
+root@SW2# show | compare 
+
+[edit]
+root@SW2# 
+
+[edit]
+root@SW2#                                                                                
+Auto Image Upgrade: No DHCP Client in bound state, reset all DHCP clients                                                                               
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+rollback 0 
+load complete
+
+[edit]
+root@SW2# 
+
+[edit]
+root@SW2# exit 
+Exiting configuration mode
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 

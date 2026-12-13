@@ -1,0 +1,56 @@
+
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # 
+
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # cli
+root@R1> 
+
+root@R1> set cli screen-width 511 
+Screen width set to 511
+
+root@R1> 
+
+root@R1> set cli complete-on-space off 
+Disabling complete-on-space
+
+root@R1> 
+
+root@R1> set cli screen-length 0 
+Screen length set to 0
+
+root@R1> 
+
+root@R1> 
+
+
+root@R1> 
+
+root@R1> 
+
+root@R1> 
+
+root@R1> 
+
+
+root@R1> 
+
+root@R1> 
+
+root@R1> 
+
+root@R1> show configuration system host-name 
+host-name R1;
+
+root@R1> 
+
+root@R1> 
+
+
+root@R1> 
+
+root@R1> 

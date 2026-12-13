@@ -1,0 +1,100 @@
+
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> cli
+          ^
+unknown command.
+
+root@SW1> 
+
+root@SW1> set cli screen-width 511 
+Screen width set to 511
+
+root@SW1> 
+
+root@SW1> set cli complete-on-space off 
+Disabling complete-on-space
+
+root@SW1> 
+
+root@SW1> set cli screen-length 0 
+Screen length set to 0
+
+root@SW1> 
+
+root@SW1> 
+
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+
+root@SW1> 
+
+root@SW1> configure 
+Entering configuration mode
+
+[edit]
+root@SW1# 
+
+[edit]
+root@SW1# 
+
+
+[edit]
+root@SW1# 
+
+[edit]
+root@SW1# set protocols rstp 
+
+[edit]
+root@SW1# 
+
+[edit]
+root@SW1# show protocols rstp 
+
+[edit]
+root@SW1# 
+
+[edit]
+root@SW1# show | compare 
+
+[edit]
+root@SW1# 
+
+[edit]
+root@SW1# rollback 0 
+load complete
+
+[edit]
+root@SW1# 
+
+[edit]
+root@SW1# exit 
+Exiting configuration mode
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+root

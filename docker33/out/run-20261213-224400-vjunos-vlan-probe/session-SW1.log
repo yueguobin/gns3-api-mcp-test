@@ -1,0 +1,219 @@
+
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # 
+
+
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # cli
+set cli screen-width 511
+
+root@SW1> 
+
+root@SW1> set cli screen-width 511 
+Screen width set to 511
+
+root@SW1> 
+
+root@SW1> set cli complete-on-space off 
+Disabling complete-on-space
+
+root@SW1> 
+
+root@SW1> set cli screen-length 0 
+Screen length set to 0
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+
+root@SW1> 
+
+root@SW1> configure 
+Entering configuration mode
+The configuration has been changed but not committed
+
+[edit]
+root@SW1# 
+
+[edit]
+root@SW1# 
+
+
+[edit]
+root@SW1# 
+
+[edit]
+root@SW1# edit interfaces ge-0/0/1 unit 0 family ethernet-switching 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# set vlan-members
+              ^
+syntax error.
+
+root@SW1# set vlan-members   ?
+No valid completions
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+
+root@SW1# set vlan-members   
+
+error: syntax error: vlan-members
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# set vlan-members
+              ^
+syntax error.
+
+root@SW1# set vlan-members   all
+              ^
+syntax error.
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# set vlan-members
+              ^
+syntax error.
+
+root@SW1# set vlan-members   10-20
+              ^
+syntax error.
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# set vlan-members
+              ^
+syntax error.
+
+root@SW1# set vlan-members   [
+              ^
+syntax error.
+
+root@SW1# set vlan-members[   10
+              ^
+syntax error.
+
+root@SW1# set vlan-members[10   20
+              ^
+syntax error.
+
+root@SW1# set vlan-members[1020   ]
+              ^
+syntax error.
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# up 
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1# set vlan-members
+              ^
+syntax error.
+
+root@SW1# set vlan-members   ?
+No valid completions
+[edit interfaces ge-0/0/1 unit 0]
+
+root@SW1# set vlan-members   
+
+error: syntax error: vlan-members
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1#                                                                                
+Auto Image Upgrade: No DHCP Client in bound state, reset all DHCP clients                                                                               
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+edit family ethernet-switching 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# set vlan members 10 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# rollback 0 
+error: load override/rollback is only allowed at the top of the configuration tree
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# exit 
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1# 
+
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1# 
+
+exit configuration-mode
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0]
+root@SW1# exit configuration-mode 
+The configuration has been changed but not committed
+Exiting configuration mode
+
+root@SW1> 
+
+root@SW1> 
+
+
+root@SW1> 
+
+root@SW1> 

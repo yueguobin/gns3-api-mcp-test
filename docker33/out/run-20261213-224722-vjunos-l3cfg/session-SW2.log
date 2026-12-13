@@ -1,0 +1,99 @@
+ INET Client Bound interfaces :                                                                                
+
+root@:~ # 
+root@:~ #                                                                                
+Auto Image Upgrade: DHCP INET Client Unbound interfaces : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client Bound interfaces :                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client Unbound interfaces : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: To stop, on CLI apply                                      
+
+"delete chassis auto-image-upgrade"  and commit                                                                               
+                                                                               
+Auto Image Upgrade: No DHCP Client in bound state, reset all DHCP clients                                                                               
+                                                                               
+Auto Image Upgrade: DHCP INET Client State Reset : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+
+root@:~ # 
+root@:~ # 
+
+
+
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # cli
+en-width 511
+
+root@SW2> 
+
+root@SW2> set cli screen-width 511 
+Screen width set to 511
+
+root@SW2> 
+
+root@SW2> set cli complete-on-space off 
+Disabling complete-on-space
+
+root@SW2> 
+
+root@SW2> set cli screen-length 0 
+Screen length set to 0
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> show ospf neighbor 
+Address          Interface              State           ID               Pri  Dead
+10.0.13.1        ge-0/0/0.0             Full            1.1.1.1          128    38
+192.168.10.1     irb.10                 Full            1.1.1.2          128    38
+192.168.20.1     irb.20                 Full            1.1.1.2          128    31
+
+root@SW2> 
+
+root@SW2> 
+
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> 
+
+root@SW2> show route protocol ospf terse 
+
+inet.0: 11 destinations, 11 routes (11 active, 0 holddown, 0 hidden)
+Limit/Threshold: 1048576/1048576 destinations
++ = Active Route, - = Last Active, * = Both
+
+A V Destination        P Prf   Metric 1   Metric 2  Next hop        AS path
+* ? 1.1.1.1/32         O  10          1            >10.0.13.1
+* ? 1.1.1.2/32         O  10          1            >192.168.10.1
+                                                    192.168.20.1
+* ? 10.0.12.0/30       O  10          2             10.0.13.1
+                                                   >192.168.10.1
+                                                    192.168.20.1
+* ? 224.0.0.5/32       O  10          1             MultiRecv
+
+inet6.0: 2 destinations, 2 routes (2 active, 0 holddown, 0 hidden)
+Limit/Threshold: 1048576/1048576 destinations
+
+root@SW2> 
+
+root@SW2> 
+
+
+root@SW2> 
+
+root@SW2> 

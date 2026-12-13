@@ -1,0 +1,60 @@
+
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # 
+
+
+
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # cli
+dth 511
+
+root@SW1> 
+
+root@SW1> set cli screen-width 511 
+Screen width set to 511
+
+root@SW1> 
+
+root@SW1> set cli complete-on-space off 
+Disabling complete-on-space
+
+root@SW1> 
+
+root@SW1> set cli screen-length 0 
+Screen length set to 0
+
+root@SW1> 
+
+root@SW1> 
+
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> 
+
+root@SW1> show configuration system host-name 
+host-name SW1;
+
+root@SW1> 
+
+root@SW1> 
+
+
+root@SW1> 
+
+root@SW1> 

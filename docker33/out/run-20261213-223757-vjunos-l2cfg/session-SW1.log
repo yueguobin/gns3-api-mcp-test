@@ -1,0 +1,162 @@
+
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # 
+root@:~ # cli
+set cli screen-width 511
+
+root@SW1> 
+
+root@SW1> set cli screen-width 511 
+Screen width set to 511
+
+root@SW1> 
+
+root@SW1> set cli complete-on-space off 
+Disabling complete-on-space
+
+root@SW1> 
+
+root@SW1> set cli screen-length 0 
+Screen length set to 0
+
+root@SW1> 
+
+root@SW1> 
+
+
+root@SW1> 
+
+root@SW1> 
+
+
+root@SW1> 
+
+root@SW1> configure 
+Entering configuration mode
+
+[edit]
+root@SW1# 
+
+[edit]
+root@SW1# 
+
+
+[edit]
+root@SW1# 
+
+[edit]
+root@SW1# edit interfaces ge-0/0/1 unit 0 family ethernet-switching 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# set interface-mode trunk 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# set vlan-members
+              ^
+syntax error.
+
+root@SW1# set vlan-members   10
+              ^
+syntax error.
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1#                                                                                
+Auto Image Upgrade: No DHCP Client in bound state, reset all DHCP clients                                                                               
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET Client Bound interfaces :                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET Client Unbound interfaces : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client Bound interfaces :                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client Unbound interfaces : fxp0.0                                                                                
+                                                                               
+
+
+
+Auto Image Upgrade: To stop, on CLI apply                                      
+
+"delete chassis auto-image-upgrade"  and commit                                                                               
+                                                                               
+Auto Image Upgrade: No DHCP Client in bound state, reset all DHCP clients                                                                               
+                                                                               
+Auto Image Upgrade: DHCP INET Client State Reset : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+                                                                               
+
+
+Auto Image Upgrade: No DHCP Client in bound state, reset all DHCP clients                                                                               
+                                                                               
+
+
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET Client Bound interfaces :                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET Client Unbound interfaces : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client Bound interfaces :                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client Unbound interfaces : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: To stop, on CLI apply                                      
+
+"delete chassis auto-image-upgrade"  and commit                                                                               
+                                                                               
+Auto Image Upgrade: No DHCP Client in bound state, reset all DHCP clients                                                                               
+                                                                               
+Auto Image Upgrade: DHCP INET Client State Reset : fxp0.0                                                                                
+                                                                               
+
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: No DHCP Client in bound state, reset all DHCP clients                                                                               
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+                                                                               
+Auto Image Upgrade: DHCP INET6 Client State Reset : fxp0.0                                                                                
+
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# 
+
+[edit interfaces ge-0/0/1 unit 0 family ethernet-switching]
+root@SW1# exit configuration-mode 
+The configuration has been changed but not committed
+Exiting configuration mode
+
+root@SW1> 
+
+root@SW1> 
+
+
+root@SW1> 
+
+root@SW1> 
