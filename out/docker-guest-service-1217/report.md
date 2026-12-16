@@ -44,7 +44,7 @@
 | Jupyter-1 | 宿主 curl 8888：302→/tree，/login **200** | ✅ PASS |
 | Jupyter2.7-1 | 同上 302→/tree，/login **200** | ✅ PASS |
 | endhost-1 | 默认 CMD init 自退（a 轮已知）；`start_command=/bin/sh` 保活+手动 sshd；宿主 BatchMode ssh → `Permission denied (publickey,password,keyboard-interactive)`=sshd 协议应答（无凭据属预期） | ✅ PASS |
-| mcjoin-1 | **当前 troglobit/mcjoin 默认 CMD 自跑+加组 225.1.2.3**（curses UI uptime 连续计数）——b 轮"默认 CMD 秒退须 sleep 保活"红线**已过时**；宿主 ICMP+UDP(5000/5001)、ipterm/UbuntuGuest /dev/udp 多路注入，Packets 计数恒 0 | ⚠️ 服务本体活/组播数据面被交换机挡（见发现4） |
+| mcjoin-1 | **当前 troglobit/mcjoin 默认 CMD 自跑+加组 225.1.2.3**（curses UI uptime 连续计数）——b 轮"默认 CMD 秒退须 sleep 保活"红线**已过时**；**监听端口=UDP 1234**（/proc/net/udp 0x04D2），经典 join 生效（/proc/net/igmp eth0 已入组）；同桥 Kali python 经典 join 接收器 3/3 收到跨桥组播（见勘误节） | ✅ PASS（网络面全通；mcjoin 自身 socket 收包怪癖见勘误4） |
 | Alpine-1 | apk-tools 3.0.9 + busybox 1.37 + nslookup 工具链 | ✅ PASS |
 | ipterm-1 | 跨容器 curl→WordPress **200** + dig 可用（本身也是万能客户端） | ✅ PASS |
 | UbuntuGuest-1 | apt 3.2.0（无 python3，镜像定位如此） | ✅ PASS |
@@ -54,7 +54,7 @@
 | PyATS-1 | pyats 26.10（pip show；`pyats --version/version` 均只出 Usage 属 CLI 形态） | ✅ PASS |
 | Kali-1 | nmap 7.99 + Python 3.14.7 | ✅ PASS |
 
-**16/18 PASS，2 个 ⚠️（均为环境/拓扑侧因素，非服务损坏）；零个权限/属主回归。**
+**17/18 PASS，1 个 ⚠️（TACACS+ v4 不可达，镜像侧绑定问题）；零个权限/属主回归。**（勘误节后 mcjoin 升 PASS，组播数据面全通）
 
 ## 机制定案（本轮新钉）
 
@@ -75,10 +75,28 @@
 
 **两个真缺陷/限制（镜像/拓扑侧，非 server 权限机制回归）：**
 
-4. **builtin ethernet_switch 不转发组播**：ipterm 在线上 `tcpdump -i eth0 'dst 225.1.2.3'` 旁听 12s **零帧**，发送方（UbuntuGuest /dev/udp，已加 224/4 路由）在同一时间窗发出——同交换机两容器间单播 HTTP 200 正常、组播一帧不洪泛。mcjoin 计数恒 0 的根因在此，组播测试须直连/云桥接（Cloud 端口一对一占用，409，未能做直连对照）。
+4. **~~builtin ethernet_switch 不转发组播~~ → 勘误见下节：此结论错误**，原"证据"系测试方法假阴性（MCP console 会话不重叠 + mcjoin 实际监听 UDP 1234 而探针全打 5000）。
 5. **TACACS+ v4 不可达**：tac_plus 绑 `:::49`（tcp6）但宿主/ipterm/容器内 v4 连接全 REFUSED——`/proc/sys/net/ipv6/bindv6only=0` 也无效（疑 socket 级 IPV6_V6ONLY）。v4-only NAS 客户端用不了，v6 路径未测。
 
 **镜像状态更新：** troglobit/mcjoin 当前镜像默认 CMD 已自跑加组——b 轮（12-15）"默认 CMD 秒退须 sleep 3600 保活"红线**过时**，镜像侧已修/已换版本。
+
+## 勘误（12-16 深夜追查，用户以代码级分析质疑"发现4"后复测翻案）
+
+用户指出 builtin ESW 实现为每节点一个内核网桥（vlanfiltering on，multicast_snooping 全链路零引用→内核默认 0→普通 IP 组播按未知帧泛洪；link-local 01:80:c2:00:00:00–0f 由 ubridge br_enslave_if() 写端口 GROUP_FWD_MASK=0xfffd 透传；PAUSE 由内核硬丢）。复测全部证实，原"发现4"推翻：
+
+**交换机机制实测（全部与该分析吻合）**
+- 桥实体 = `gns3acdeae`（gns3+交换机节点 UUID 前 8 位），4 口 brif：3×容器 veth（gv<uuid>e0p0）+ Cloud 口 gns3acdeae-24；全部 FORWARDING、mcast_flood=1、group_fwd_mask=0xfffd、access VLAN1（VLAN 域无嫌疑）
+- 旋钮（sysfs 路径在 `bridge/` 子目录）：multicast_snooping=0、multicast_querier=0、stp_state=0、vlan_filtering=1
+- **STP BPDU 跨拓扑透传实锤**：宿主 virbr2 的 STP（bridge-id 8000.52:54:00:e8:cd:0a，每 2s BPDU）经 Cloud→Switch→容器全程可见于 ipterm tcpdump——0xfffd 生效的直接证据
+- **v6 组播泛洪**：ping6 ff02::1 拿到 2 应答+2 重复（ipterm/mcjoin 内核回包）
+- **v4 组播泛洪翻案**：ipterm 容器内**后台 tcpdump**（零时序歧义）捕获 `192.168.101.113 > 225.1.2.3.5000: UDP` 完整帧——泛洪工作正常
+- **端到端收包闭环**：Kali python 经典 `IP_ADD_MEMBERSHIP`（imr_interface=本机 IP）+bind :1234 → 跨桥 3/3 收到 UbuntuGuest 的组播 UDP（GOT×3，UDP InDatagrams=3）
+
+**原判据为何错（方法论教训，两条都足以独立造成假阴性）**
+1. **MCP console 会话不重叠**：node_console_exec 一次调用=独占完整会话，"并行"的工具调用实际顺序执行——前台 `timeout 12 tcpdump` 的旁听窗从未与发送方会话重叠，全部零帧是时序假象。修法=**容器内 nohup 后台 tcpdump**（跨会话存活）或计数器差分。
+2. **mcjoin 监听端口=UDP 1234 不是 5000**：/proc/net/udp 显示 `00000000:04D2`；全部探针打 5000/5001 → 帧到了 mcjoin eth0（设备 rx 差分 +21）但 UDP 层 InDatagrams 恒 0，计数器当然不动。
+3. 链路层逐层差分法（本轮钉案的手法）：brport rx/tx 计数差分 → 容器 /proc/<pid>/net/{dev,igmp,snmp,udp} 容器 netns 视角 → 逐层定位"帧死在哪一层"。mcjoin netns 里帧到达 eth0（rx+21）→ 进 ip_rcv（InReceives+3）→ 静默消失（IgnoredMulti=0 非"未加组"路径、InDelivers=0），而同环境经典 join 的 Kali 全通——指向 mcjoin 应用侧 socket 配置（疑 V3/SSM join 语义或 socket 选项），网络面无罪。mcjoin 自身 socket 收包怪癖留作镜像侧待查项，不影响服务判定。
+4. 附带发现：交换机 ubridge.log 有 110 条历史 `Error configuring kernel: No such file or directory`（nl.c:243 netlink 事务 ENOENT，18 链路建删时序竞态遗留），计数稳定不增长，与组播问题无关；宿主沙箱缺 `bridge`/`ebtables`/`nft` 二进制（PATH 外 /usr/sbin 有 ebtables/brctl），sysfs 直读可替代。
 
 ## 环境改动与清理（如实记录）
 
